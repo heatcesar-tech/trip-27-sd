@@ -288,4 +288,93 @@ router.post('/updates', async (req, res, next) => {
   }
 });
 
+// GET /api/trip
+router.get('/trip', async (_req, res, next) => {
+  const pool = requirePool(res);
+  if (!pool) return;
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT payload, updated_by, updated_at
+       FROM trip_state
+       WHERE trip_key = 'default'`
+    );
+    if (rows.length === 0) {
+      return res.json({ exists: false, trip: null });
+    }
+    return res.json({
+      exists: true,
+      trip: rows[0].payload,
+      updated_by: rows[0].updated_by,
+      updated_at: rows[0].updated_at
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PUT /api/trip
+router.put('/trip', async (req, res, next) => {
+  const pool = requirePool(res);
+  if (!pool) return;
+
+  try {
+    const trip = req.body?.trip;
+    if (!trip || typeof trip !== 'object') {
+      return res.status(400).json({ error: 'Payload de viaje inválido.' });
+    }
+
+    const { stops, legs, days } = trip;
+    if (!Array.isArray(stops) || !Array.isArray(legs) || !Array.isArray(days)) {
+      return res.status(400).json({ error: 'El viaje debe incluir arreglos stops, legs y days.' });
+    }
+
+    if (stops.length === 0 || stops.length > 40 || legs.length > 60 || days.length > 60) {
+      return res.status(400).json({ error: 'Cantidad de destinos, tramos o días fuera de rango.' });
+    }
+
+    const updatedBy = sanitizePlainText(req.body?.updated_by) || 'Viajero';
+    const changeSummary = sanitizePlainText(req.body?.change_summary);
+
+    const { rows } = await pool.query(
+      `INSERT INTO trip_state (trip_key, payload, updated_by, updated_at)
+       VALUES ('default', $1::jsonb, $2, NOW())
+       ON CONFLICT (trip_key)
+       DO UPDATE SET payload = EXCLUDED.payload, updated_by = EXCLUDED.updated_by, updated_at = NOW()
+       RETURNING payload, updated_by, updated_at`,
+      [JSON.stringify(trip), updatedBy.slice(0, 80)]
+    );
+
+    if (changeSummary) {
+      await pool.query(
+        `INSERT INTO plan_updates (author_name, summary)
+         VALUES ($1, $2)`,
+        [updatedBy.slice(0, 80), changeSummary.slice(0, 240)]
+      );
+    }
+
+    return res.json({
+      ok: true,
+      trip: rows[0].payload,
+      updated_by: rows[0].updated_by,
+      updated_at: rows[0].updated_at
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/trip
+router.delete('/trip', async (_req, res, next) => {
+  const pool = requirePool(res);
+  if (!pool) return;
+
+  try {
+    await pool.query("DELETE FROM trip_state WHERE trip_key = 'default'");
+    return res.json({ ok: true, reset: true });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;

@@ -90,6 +90,11 @@
             3D
           </button>
 
+          <button type="button" id="nav-designer" class="apple-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] hover:bg-black/5 dark:hover:bg-white/10" title="Diseñador del viaje (Tecla E)" aria-label="Abrir diseñador de viaje">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span class="hidden lg:inline text-[11px]">Diseñar</span>
+          </button>
+
           <button type="button" id="nav-share" class="apple-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10" title="Copiar enlace directo a la selección actual" aria-label="Copiar enlace directo">
             <span id="nav-share-icon" class="inline-flex items-center text-[#007AFF] dark:text-[#0A84FF]">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -127,13 +132,20 @@
           </h1>
         </div>
 
-        <!-- Inline Updates Trigger Pill -->
-        <button type="button" id="toggle-updates-btn" aria-expanded="false" class="apple-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-subtle text-xs max-w-full md:max-w-[340px] shrink-0 text-left hover:bg-white/80 dark:hover:bg-white/10">
-          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-[#34C759] shrink-0 transition-colors" aria-hidden="true"></span>
-          <span id="latest-update-text" class="text-[11px] font-medium text-[#3A3A3C] dark:text-[#D1D1D6] truncate">Cargando historial...</span>
-          <span id="db-status-pill" class="hidden px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A] shrink-0">Sin BD</span>
-          <svg class="w-3.5 h-3.5 text-[#8E8E93] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
+        <!-- Inline Updates Trigger Pill + Designer Trigger -->
+        <div class="flex items-center gap-2 flex-wrap shrink-0 max-w-full">
+          <button type="button" id="btn-open-designer" class="apple-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#007AFF] text-white shadow-sm hover:opacity-95 shrink-0" title="Agregar destinos, editar precios y horarios (E)">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Destino / Diseñar</span>
+          </button>
+
+          <button type="button" id="toggle-updates-btn" aria-expanded="false" class="apple-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-subtle text-xs max-w-full md:max-w-[300px] shrink-0 text-left hover:bg-white/80 dark:hover:bg-white/10">
+            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-[#34C759] shrink-0 transition-colors" aria-hidden="true"></span>
+            <span id="latest-update-text" class="text-[11px] font-medium text-[#3A3A3C] dark:text-[#D1D1D6] truncate">Cargando historial...</span>
+            <span id="db-status-pill" class="hidden px-1.5 py-0.2 rounded-full text-[9.5px] font-semibold bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A] shrink-0">Sin BD</span>
+            <svg class="w-3.5 h-3.5 text-[#8E8E93] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Row 2: Unified Interactive Telemetry Rail (Zero orphan cards) -->
@@ -141,7 +153,7 @@
         <div class="grid grid-flow-col auto-cols-max sm:grid-flow-row sm:grid-cols-5 divide-x divide-black/5 dark:divide-white/10">
           <button type="button" data-kpi-action="days" class="apple-btn px-3 py-1.5 text-left hover:bg-white/60 dark:hover:bg-white/5 transition" title="Ver desglose por días (16)">
             <div class="text-[9.5px] uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] font-semibold">Duración</div>
-            <div class="text-xs sm:text-sm font-semibold tabular-nums text-[#1D1D1F] dark:text-white">15 noches</div>
+            <div class="text-xs sm:text-sm font-semibold tabular-nums text-[#1D1D1F] dark:text-white" id="kpi-nights">15 noches</div>
           </button>
           <button type="button" data-kpi-action="train" class="apple-btn px-3 py-1.5 text-left hover:bg-white/60 dark:hover:bg-white/5 transition" title="Filtrar mapa: solo trenes">
             <div class="text-[9.5px] uppercase tracking-wider text-[#007AFF] dark:text-[#0A84FF] font-semibold">Tren</div>
@@ -156,8 +168,9 @@
             <div class="text-xs sm:text-sm font-semibold tabular-nums text-[#1D1D1F] dark:text-white" id="kpi-transit">19 h 58 min</div>
           </button>
           <button type="button" data-kpi-action="legs" class="apple-btn px-3 py-1.5 text-left hover:bg-white/60 dark:hover:bg-white/5 transition" title="Ver costos por tramo">
-            <div class="text-[9.5px] uppercase tracking-wider text-[#34C759] font-semibold">Costo est.</div>
+            <div class="text-[9.5px] uppercase tracking-wider text-[#34C759] font-semibold">Presupuesto est.</div>
             <div class="text-xs sm:text-sm font-semibold tabular-nums text-[#1D1D1F] dark:text-white" id="kpi-cost">€284 – €461</div>
+            <div class="text-[10px] text-[#6E6E73] dark:text-[#98989D] truncate tabular-nums" id="kpi-cost-sub">Transp. €284 – €461</div>
           </button>
         </div>
       </div>
@@ -359,6 +372,51 @@
 
   </main>
 
+  <!-- Trip Designer Studio Modal -->
+  <div id="trip-designer-modal" class="hidden palette-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="designer-title">
+    <div class="palette-dialog rounded-[26px] max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-apple-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="designer-title" class="text-base font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-white">Diseñador del Viaje</h3>
+          <p class="text-[11px] text-[#6E6E73] dark:text-[#98989D]">Destinos, tramos, tarifas en € y bloques horarios 24h con actualización instantánea</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div data-segmented="designer-tabs" class="segmented-track flex items-center gap-0.5" role="tablist">
+            <button type="button" data-designer-tab="stops" role="tab" aria-selected="true" class="designer-tab apple-btn px-3 py-1 rounded-full text-xs font-semibold text-[#1D1D1F] dark:text-white">Destinos</button>
+            <button type="button" data-designer-tab="legs" role="tab" aria-selected="false" class="designer-tab apple-btn px-3 py-1 rounded-full text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">Tramos y Precios</button>
+            <button type="button" data-designer-tab="schedule" role="tab" aria-selected="false" class="designer-tab apple-btn px-3 py-1 rounded-full text-xs font-medium text-[#6E6E73] dark:text-[#98989D]">Horarios 24h</button>
+          </div>
+          <button type="button" id="designer-close" class="apple-btn w-8 h-8 flex items-center justify-center rounded-full glass-subtle text-xs font-bold text-[#6E6E73] dark:text-[#98989D]" aria-label="Cerrar diseñador">✕</button>
+        </div>
+      </div>
+
+      <!-- Live Trip Budget Bar -->
+      <div id="designer-budget-bar" class="px-5 py-2 border-b border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+
+      <!-- Modal Dynamic Body -->
+      <div id="designer-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5"></div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="designer-undo-btn" disabled class="apple-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7] disabled:opacity-40" title="Deshacer último cambio (⌘Z / Ctrl+Z)">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span>Deshacer</span>
+          </button>
+          <button type="button" id="designer-export-btn" class="apple-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Exportar JSON</span>
+          </button>
+          <div id="designer-reset-wrap"></div>
+        </div>
+
+        <button type="button" id="designer-footer-close" class="apple-btn px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Spotlight Command Palette -->
   <div id="command-palette" class="hidden palette-backdrop fixed inset-0 z-50 flex items-start justify-center pt-[12vh] p-4" role="dialog" aria-modal="true" aria-label="Búsqueda rápida del itinerario">
     <div class="palette-dialog rounded-[24px] max-w-xl w-full overflow-hidden">
@@ -402,6 +460,10 @@
         <div class="flex items-center justify-between py-1 border-b border-black/5 dark:border-white/10">
           <span class="text-[#3A3A3C] dark:text-[#D1D1D6]">Modo claro / nocturno</span>
           <kbd class="px-2 py-0.5 rounded-lg glass-subtle font-mono text-[11px]">D</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1 border-b border-black/5 dark:border-white/10">
+          <span class="text-[#3A3A3C] dark:text-[#D1D1D6]">Diseñador de viaje (editar ruta, precios y horarios)</span>
+          <kbd class="px-2 py-0.5 rounded-lg glass-subtle font-mono text-[11px]">E</kbd>
         </div>
         <div class="flex items-center justify-between py-1 border-b border-black/5 dark:border-white/10">
           <span class="text-[#3A3A3C] dark:text-[#D1D1D6]">Ir a escribir comentario</span>

@@ -1,12 +1,4 @@
-import {
-  DARK_MODE_STORAGE_KEY,
-  DAYS,
-  LEGS,
-  STOPS,
-  dayById,
-  legById,
-  stopById
-} from './data.js';
+import { DARK_MODE_STORAGE_KEY } from './data.js';
 import { createCommentsController } from './comments.js';
 import {
   modeMatchesFilter,
@@ -15,8 +7,10 @@ import {
   renderLegsList,
   renderRouteStrip
 } from './days.js';
+import { createDesignerController } from './designer.js';
 import { createMapController } from './map.js';
 import { createCommandPalette } from './palette.js';
+import { createTripStore } from './store.js';
 import {
   copyShareUrl,
   createIconEl,
@@ -56,7 +50,59 @@ const bottomSheet = initBottomSheet();
 let mapCtrl;
 let commentsCtrl;
 let paletteCtrl;
+let designerCtrl;
 let shareResetTimer = null;
+
+const store = createTripStore({
+  onChange() {
+    syncDynamicCounters();
+  }
+});
+
+function syncDynamicCounters() {
+  const m = store.computeMetrics();
+
+  const kpiNights = document.getElementById('kpi-nights');
+  if (kpiNights) kpiNights.textContent = `${m.totalNights} ${m.totalNights === 1 ? 'noche' : 'noches'}`;
+
+  const kpiTrains = document.getElementById('kpi-trains');
+  if (kpiTrains) kpiTrains.textContent = `${m.trainLegs} ${m.trainLegs === 1 ? 'tramo' : 'tramos'}`;
+
+  const kpiFlights = document.getElementById('kpi-flights');
+  if (kpiFlights) kpiFlights.textContent = `${m.flightLegs} ${m.flightLegs === 1 ? 'vuelo' : 'directos'}`;
+
+  const kpiTransit = document.getElementById('kpi-transit');
+  if (kpiTransit) kpiTransit.textContent = m.transitLabel;
+
+  const kpiCost = document.getElementById('kpi-cost');
+  if (kpiCost) kpiCost.textContent = m.costLabel;
+
+  const kpiCostSub = document.getElementById('kpi-cost-sub');
+  if (kpiCostSub) kpiCostSub.textContent = m.costBreakdownLabel;
+
+  const legsKpiBtn = document.querySelector('[data-kpi-action="legs"]');
+  if (legsKpiBtn) legsKpiBtn.title = `Presupuesto: ${m.costBreakdownLabel}`;
+
+  const daysKpiBtn = document.querySelector('[data-kpi-action="days"]');
+  if (daysKpiBtn) daysKpiBtn.title = `Ver desglose por días (${m.totalDays})`;
+
+  const fAll = document.querySelector('.filter-btn[data-filter="all"]');
+  if (fAll) fAll.textContent = `Todos (${m.totalLegs})`;
+
+  const fTrain = document.querySelector('.filter-btn[data-filter="train"]');
+  if (fTrain) fTrain.textContent = `Trenes (${m.trainLegs})`;
+
+  const fFlight = document.querySelector('.filter-btn[data-filter="flight"]');
+  if (fFlight) fFlight.textContent = `Vuelos (${m.flightLegs})`;
+
+  const tabLegs = document.getElementById('tab-legs');
+  if (tabLegs) tabLegs.textContent = `Tramos (${m.totalLegs})`;
+
+  const tabDays = document.getElementById('tab-days');
+  if (tabDays) tabDays.textContent = `Por días (${m.totalDays})`;
+
+  requestAnimationFrame(() => refreshAllSegmentedControls());
+}
 
 function syncThemeButton(animate = false) {
   const icon = document.getElementById('theme-icon');
@@ -100,27 +146,28 @@ function sync3DButton() {
 function syncNavbarContext() {
   const dot = document.getElementById('nav-context-dot');
   const progress = document.getElementById('nav-progress-fill');
+  const trip = store.getTrip();
 
   let color = '#007AFF';
   let pct = 11;
 
   if (state.selectedDayId) {
-    const day = dayById[state.selectedDayId];
-    if (day) {
+    const day = store.getDayById(state.selectedDayId);
+    if (day && trip.days.length) {
       color = '#5856D6';
-      pct = Math.max(6, Math.round((day.num / DAYS.length) * 100));
+      pct = Math.max(6, Math.round((day.num / trip.days.length) * 100));
     }
   } else if (state.selectedLegId) {
-    const leg = legById[state.selectedLegId];
-    if (leg) {
+    const leg = store.getLegById(state.selectedLegId);
+    if (leg && trip.legs.length) {
       color = leg.mode === 'flight' ? '#FF9500' : (leg.mode === 'highspeed' ? '#007AFF' : '#34C759');
-      pct = Math.max(10, Math.round((leg.index / LEGS.length) * 100));
+      pct = Math.max(10, Math.round((leg.index / trip.legs.length) * 100));
     }
   } else if (state.selectedStopId) {
-    const stop = stopById[state.selectedStopId];
-    if (stop) {
+    const stop = store.getStopById(state.selectedStopId);
+    if (stop && trip.stops.length) {
       color = '#AF52DE';
-      pct = Math.max(10, Math.round((stop.order / STOPS.length) * 100));
+      pct = Math.max(10, Math.round((stop.order / trip.stops.length) * 100));
     }
   }
 
@@ -155,25 +202,32 @@ function syncSideTabUI(tabName) {
 
 function renderListsAndDetail() {
   const getCount = commentsCtrl ? commentsCtrl.getOpenCommentCount : () => 0;
-  renderDetailPanel(state);
-  renderLegsList(state, getCount);
-  renderDaysList(state, getCount, {
+  renderDetailPanel(state, store, (tab, id) => {
+    if (designerCtrl) designerCtrl.open(tab, id);
+  });
+  renderLegsList(state, store, getCount, (legId) => {
+    if (designerCtrl) designerCtrl.open('legs', legId);
+  });
+  renderDaysList(state, store, getCount, {
     onSelectStop: selectStop,
     onChangeCategory(catKey) {
       state.scheduleCategory = catKey;
       renderListsAndDetail();
+    },
+    onEditSchedule(dayId) {
+      if (designerCtrl) designerCtrl.open('schedule', dayId);
     },
     onAfterRender() {
       initSegmentedControls(document.getElementById('days-list'));
       refreshAllSegmentedControls();
     }
   });
-  renderRouteStrip(state);
+  renderRouteStrip(state, store);
   syncNavbarContext();
 }
 
 function selectDay(dayId, { toggleAccordion = true, focusMap = true } = {}) {
-  const day = dayById[dayId];
+  const day = store.getDayById(dayId);
   if (!day) return;
 
   if (toggleAccordion) {
@@ -185,7 +239,7 @@ function selectDay(dayId, { toggleAccordion = true, focusMap = true } = {}) {
   state.selectedDayId = dayId;
   state.commentForceGeneral = false;
 
-  if (day.legId) {
+  if (day.legId && store.getLegById(day.legId)) {
     state.selectedLegId = day.legId;
     state.selectedStopId = null;
     if (focusMap && mapCtrl) mapCtrl.focusLeg(day.legId);
@@ -202,7 +256,7 @@ function selectDay(dayId, { toggleAccordion = true, focusMap = true } = {}) {
 }
 
 function selectLeg(legId, { focusMap = true, fromPlayback = false } = {}) {
-  if (!legById[legId]) return;
+  if (!store.getLegById(legId)) return;
   if (!fromPlayback && state.playing && mapCtrl) {
     mapCtrl.stopPlayback();
   }
@@ -220,6 +274,7 @@ function selectLeg(legId, { focusMap = true, fromPlayback = false } = {}) {
 }
 
 function selectStop(stopId, { focusMap = true } = {}) {
+  if (!store.getStopById(stopId)) return;
   if (state.playing && mapCtrl) {
     mapCtrl.stopPlayback();
   }
@@ -275,13 +330,16 @@ async function handleShareClick() {
 }
 
 function stepActiveElement(delta) {
+  const trip = store.getTrip();
   if (state.selectedDayId) {
-    const cur = DAYS.findIndex(d => d.id === state.selectedDayId);
-    const next = (cur + delta + DAYS.length) % DAYS.length;
-    selectDay(DAYS[next].id, { toggleAccordion: false, focusMap: true });
+    const cur = trip.days.findIndex(d => d.id === state.selectedDayId);
+    if (trip.days.length === 0) return;
+    const base = cur < 0 ? 0 : cur;
+    const next = (base + delta + trip.days.length) % trip.days.length;
+    selectDay(trip.days[next].id, { toggleAccordion: false, focusMap: true });
     return;
   }
-  const visible = LEGS.filter(l => modeMatchesFilter(l.mode, state.filter));
+  const visible = trip.legs.filter(l => modeMatchesFilter(l.mode, state.filter));
   if (visible.length === 0) return;
   const cur = visible.findIndex(l => l.id === state.selectedLegId);
   const base = cur < 0 ? 0 : cur;
@@ -308,9 +366,70 @@ function syncPlayButton(playing) {
   }
 }
 
+function ensureValidSelection() {
+  const trip = store.getTrip();
+  if (state.selectedDayId && !store.getDayById(state.selectedDayId)) {
+    state.selectedDayId = null;
+    state.expandedDayId = null;
+  }
+  if (state.selectedLegId && !store.getLegById(state.selectedLegId)) {
+    state.selectedLegId = null;
+  }
+  if (state.selectedStopId && !store.getStopById(state.selectedStopId)) {
+    state.selectedStopId = null;
+  }
+  if (!state.selectedDayId && !state.selectedLegId && !state.selectedStopId) {
+    if (trip.legs[0]) state.selectedLegId = trip.legs[0].id;
+    else if (trip.stops[0]) state.selectedStopId = trip.stops[0].id;
+    else if (trip.days[0]) state.selectedDayId = trip.days[0].id;
+  }
+}
+
+function onTripMutated({ resetSelection = false, focusStopId = null, focusLegId = null, focusDayId = null, rebuildMap = false } = {}) {
+  if (resetSelection) {
+    const trip = store.getTrip();
+    state.selectedLegId = trip.legs[0]?.id || null;
+    state.selectedStopId = state.selectedLegId ? null : (trip.stops[0]?.id || null);
+    state.selectedDayId = null;
+    state.expandedDayId = null;
+  } else if (focusStopId && store.getStopById(focusStopId)) {
+    state.selectedStopId = focusStopId;
+    state.selectedLegId = null;
+    state.selectedDayId = null;
+  } else if (focusLegId && store.getLegById(focusLegId)) {
+    state.selectedLegId = focusLegId;
+    state.selectedStopId = null;
+    state.selectedDayId = null;
+  } else if (focusDayId && store.getDayById(focusDayId)) {
+    const day = store.getDayById(focusDayId);
+    state.selectedDayId = focusDayId;
+    state.expandedDayId = focusDayId;
+    state.selectedLegId = day?.legId || null;
+    state.selectedStopId = state.selectedLegId ? null : (day?.stopId || null);
+  }
+
+  ensureValidSelection();
+  syncDynamicCounters();
+
+  if (mapCtrl) {
+    if (rebuildMap) mapCtrl.rebuildRoute();
+    else mapCtrl.updateRouteState();
+
+    if (focusStopId && store.getStopById(focusStopId)) mapCtrl.focusStop(focusStopId);
+    else if (focusLegId && store.getLegById(focusLegId)) mapCtrl.focusLeg(focusLegId);
+  }
+
+  renderListsAndDetail();
+  if (commentsCtrl) {
+    commentsCtrl.syncCommentContextUI();
+    if (state.dbAvailable) commentsCtrl.loadUpdates();
+  }
+}
+
 // Initialize Controllers
 commentsCtrl = createCommentsController({
   state,
+  store,
   onCountsChanged() {
     renderListsAndDetail();
   },
@@ -331,6 +450,7 @@ commentsCtrl = createCommentsController({
 
 mapCtrl = createMapController({
   getState: () => state,
+  store,
   onSelectLeg(legId, opts = {}) {
     selectLeg(legId, { focusMap: true, fromPlayback: Boolean(opts.fromPlayback) });
   },
@@ -342,8 +462,22 @@ mapCtrl = createMapController({
   }
 });
 
+designerCtrl = createDesignerController({
+  store,
+  mapCtrl,
+  onTripMutated,
+  getActiveSelection() {
+    return {
+      stopId: state.selectedStopId,
+      legId: state.selectedLegId,
+      dayId: state.selectedDayId || state.expandedDayId
+    };
+  }
+});
+
 paletteCtrl = createCommandPalette({
   getState: () => state,
+  store,
   onSelectDay(dayId) {
     syncSideTabUI('days');
     selectDay(dayId, { toggleAccordion: false, focusMap: true });
@@ -365,7 +499,8 @@ paletteCtrl = createCommandPalette({
     showToast(`Enfocando: ${poi.name}`, 'info');
   },
   onAction(action) {
-    if (action === 'toggle3d') toggle3DView();
+    if (action === 'openDesigner') designerCtrl.open('stops');
+    else if (action === 'toggle3d') toggle3DView();
     else if (action === 'toggleTheme') toggleDarkMode();
     else if (action === 'togglePlay') mapCtrl.togglePlayback();
     else if (action === 'jumpComment') jumpToCommentForm();
@@ -382,9 +517,9 @@ syncPlayButton(false);
 document.getElementById('theme-toggle')?.addEventListener('click', toggleDarkMode);
 document.getElementById('nav-share')?.addEventListener('click', handleShareClick);
 document.getElementById('nav-search')?.addEventListener('click', () => paletteCtrl.open());
-document.getElementById('nav-active-trigger')?.addEventListener('click', () => paletteCtrl.open());
+document.getElementById('nav-designer')?.addEventListener('click', () => designerCtrl.open('stops'));
+document.getElementById('btn-open-designer')?.addEventListener('click', () => designerCtrl.open('stops', 'new'));
 document.getElementById('nav-3d')?.addEventListener('click', toggle3DView);
-document.getElementById('nav-play')?.addEventListener('click', () => mapCtrl.togglePlayback());
 
 document.getElementById('map-3d-toggle')?.addEventListener('click', toggle3DView);
 document.getElementById('map-compass')?.addEventListener('click', () => mapCtrl.resetNorth());
@@ -395,8 +530,6 @@ document.getElementById('zoom-reset')?.addEventListener('click', () => mapCtrl.f
 document.getElementById('btn-prev')?.addEventListener('click', () => stepActiveElement(-1));
 document.getElementById('btn-next')?.addEventListener('click', () => stepActiveElement(1));
 document.getElementById('btn-play')?.addEventListener('click', () => mapCtrl.togglePlayback());
-document.getElementById('nav-prev')?.addEventListener('click', () => stepActiveElement(-1));
-document.getElementById('nav-next')?.addEventListener('click', () => stepActiveElement(1));
 
 function applyTransportFilter(filterName) {
   state.filter = filterName;
@@ -410,7 +543,7 @@ function applyTransportFilter(filterName) {
   });
   if (filterBtns[0]) updateSegmentedGroup(filterBtns[0].parentElement);
 
-  const visible = LEGS.filter(l => modeMatchesFilter(l.mode, state.filter));
+  const visible = store.getTrip().legs.filter(l => modeMatchesFilter(l.mode, state.filter));
   if (visible.length && !visible.some(l => l.id === state.selectedLegId)) {
     state.selectedLegId = visible[0].id;
     state.selectedStopId = null;
@@ -430,6 +563,7 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 document.querySelectorAll('[data-kpi-action]').forEach(btn => {
   btn.addEventListener('click', () => {
     const action = btn.dataset.kpiAction;
+    const m = store.computeMetrics();
     if (action === 'days') {
       syncSideTabUI('days');
       renderListsAndDetail();
@@ -439,10 +573,10 @@ document.querySelectorAll('[data-kpi-action]').forEach(btn => {
       if (bottomSheet) bottomSheet.expandToHalf();
     } else if (action === 'train') {
       applyTransportFilter('train');
-      showToast('Filtrado: solo trenes (7)', 'info');
+      showToast(`Filtrado: solo trenes (${m.trainLegs})`, 'info');
     } else if (action === 'flight') {
       applyTransportFilter('flight');
-      showToast('Filtrado: solo vuelos (2)', 'info');
+      showToast(`Filtrado: solo vuelos (${m.flightLegs})`, 'info');
     } else if (action === 'all') {
       applyTransportFilter('all');
       mapCtrl.fitAllStops(true);
@@ -463,11 +597,13 @@ document.getElementById('tab-days')?.addEventListener('click', () => {
 });
 
 document.getElementById('legs-list')?.addEventListener('click', (e) => {
+  if (e.target.closest('button') && !e.target.closest('.leg-item')) return;
   const btn = e.target.closest('.leg-item');
   if (btn) selectLeg(btn.dataset.legId, { focusMap: true });
 });
 
 document.getElementById('days-list')?.addEventListener('click', (e) => {
+  if (e.target.closest('button') && !e.target.closest('.day-item')) return;
   const btn = e.target.closest('.day-item');
   if (btn) selectDay(btn.dataset.dayId, { toggleAccordion: true, focusMap: true });
 });
@@ -509,9 +645,10 @@ document.getElementById('toggle-updates-btn')?.addEventListener('click', () => {
 });
 
 // Keyboard Shortcuts
-document.addEventListener('keydown', (e) => {
+document.addEventListener('keydown', async (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
+    if (designerCtrl.isOpen()) designerCtrl.close();
     paletteCtrl.toggle();
     return;
   }
@@ -519,9 +656,23 @@ document.addEventListener('keydown', (e) => {
   const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
   const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
 
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !isTyping) {
+    e.preventDefault();
+    const res = await store.undo();
+    if (res.undone) {
+      onTripMutated({ rebuildMap: true });
+      showToast('Último cambio revertido', 'info');
+    }
+    return;
+  }
+
   if (e.key === 'Escape') {
     if (paletteCtrl.isOpen()) {
       paletteCtrl.close();
+      return;
+    }
+    if (designerCtrl.isOpen()) {
+      designerCtrl.close();
       return;
     }
     const modal = document.getElementById('shortcuts-modal');
@@ -541,12 +692,15 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (paletteCtrl.isOpen()) return;
+  if (paletteCtrl.isOpen() || designerCtrl.isOpen()) return;
   if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
 
   if (e.key === '/') {
     e.preventDefault();
     paletteCtrl.open();
+  } else if (e.key === 'e' || e.key === 'E') {
+    e.preventDefault();
+    designerCtrl.open('stops');
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
     stepActiveElement(-1);
@@ -571,27 +725,36 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Apply initial URL deep-link if present
-const initialTarget = readUrlState();
-if (initialTarget) {
-  if (initialTarget.type === 'day') {
-    syncSideTabUI('days');
-    selectDay(initialTarget.id, { toggleAccordion: false, focusMap: false });
-  } else if (initialTarget.type === 'leg') {
-    syncSideTabUI('legs');
-    selectLeg(initialTarget.id, { focusMap: false });
-  } else if (initialTarget.type === 'stop') {
-    selectStop(initialTarget.id, { focusMap: false });
+async function initApp() {
+  await store.loadTrip();
+  ensureValidSelection();
+  syncDynamicCounters();
+
+  const initialTarget = readUrlState(store);
+  if (initialTarget) {
+    if (initialTarget.type === 'day') {
+      syncSideTabUI('days');
+      selectDay(initialTarget.id, { toggleAccordion: false, focusMap: false });
+    } else if (initialTarget.type === 'leg') {
+      syncSideTabUI('legs');
+      selectLeg(initialTarget.id, { focusMap: false });
+    } else if (initialTarget.type === 'stop') {
+      selectStop(initialTarget.id, { focusMap: false });
+    }
+  } else {
+    renderListsAndDetail();
+    commentsCtrl.syncCommentContextUI();
   }
-} else {
-  renderListsAndDetail();
-  commentsCtrl.syncCommentContextUI();
+
+  mapCtrl.rebuildRoute();
+
+  initFloatingNav();
+  initSegmentedControls();
+  initScrollSpy();
+  initShortcutsModal();
+
+  commentsCtrl.loadComments();
+  commentsCtrl.loadUpdates();
 }
 
-initFloatingNav();
-initSegmentedControls();
-initScrollSpy();
-initShortcutsModal();
-
-commentsCtrl.loadComments();
-commentsCtrl.loadUpdates();
+initApp();

@@ -1,4 +1,4 @@
-import { ICON_PATHS, dayById, legById, stopById } from './data.js';
+import { ICON_PATHS } from './data.js';
 
 export function createIconEl(name, cls = 'w-3.5 h-3.5') {
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -137,15 +137,21 @@ export function showToast(message, variant = 'info') {
 }
 
 // ---------------- URL Deep-Linking & Share ----------------
-export function readUrlState() {
+export function readUrlState(store = null) {
   try {
     const params = new URLSearchParams(window.location.search);
     const day = params.get('day');
     const leg = params.get('leg');
     const stop = params.get('stop');
-    if (day && dayById[day]) return { type: 'day', id: day };
-    if (leg && legById[leg]) return { type: 'leg', id: leg };
-    if (stop && stopById[stop]) return { type: 'stop', id: stop };
+    if (store) {
+      if (day && store.getDayById(day)) return { type: 'day', id: day };
+      if (leg && store.getLegById(leg)) return { type: 'leg', id: leg };
+      if (stop && store.getStopById(stop)) return { type: 'stop', id: stop };
+    } else {
+      if (day) return { type: 'day', id: day };
+      if (leg) return { type: 'leg', id: leg };
+      if (stop) return { type: 'stop', id: stop };
+    }
   } catch {
     // Ignore malformed URL parameters
   }

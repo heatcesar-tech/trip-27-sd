@@ -1,4 +1,3 @@
-import { DAYS, LEGS, POIS, STOPS, stopById } from './data.js';
 import { createIconEl } from './ui.js';
 
 function normalizeText(value) {
@@ -10,6 +9,7 @@ function normalizeText(value) {
 
 export function createCommandPalette({
   getState,
+  store,
   onSelectDay,
   onSelectLeg,
   onSelectStop,
@@ -33,7 +33,23 @@ export function createCommandPalette({
 
   function buildAllItems() {
     const state = getState();
+    const trip = store.getTrip();
+    const daysLabel = `Días (${trip.days.length})`;
+    const legsLabel = `Tramos (${trip.legs.length})`;
+    const stopsLabel = `Paradas (${trip.stops.length})`;
+    const poisLabel = `Puntos de interés (${trip.pois.length})`;
+
     const actions = [
+      {
+        group: 'Acciones rápidas',
+        id: 'act-designer',
+        icon: 'sliders',
+        title: 'Abrir diseñador de viaje (Destinos, precios y horarios)',
+        subtitle: 'Atajo: tecla E',
+        badge: 'Editar',
+        keywords: 'diseñador editar agregar destino precio horario cronograma',
+        run: () => onAction('openDesigner')
+      },
       {
         group: 'Acciones rápidas',
         id: 'act-3d',
@@ -89,15 +105,15 @@ export function createCommandPalette({
         id: 'act-full',
         icon: 'compass',
         title: 'Restablecer vista completa de Europa',
-        subtitle: 'Encuadrar Madrid, Italia y Oporto',
+        subtitle: 'Encuadrar toda la ruta',
         badge: '1:1',
         keywords: 'reset zoom completo europa ruta completa',
         run: () => onAction('fitAll')
       }
     ];
 
-    const days = DAYS.map(d => ({
-      group: 'Días (16)',
+    const days = trip.days.map(d => ({
+      group: daysLabel,
       id: `pal-day-${d.id}`,
       icon: 'activity',
       title: `Día ${d.num} · ${d.date} — ${d.city}`,
@@ -107,11 +123,12 @@ export function createCommandPalette({
       run: () => onSelectDay(d.id)
     }));
 
-    const legs = LEGS.map(l => {
-      const from = stopById[l.from];
-      const to = stopById[l.to];
+    const legs = trip.legs.map(l => {
+      const from = store.getStopById(l.from);
+      const to = store.getStopById(l.to);
+      if (!from || !to) return null;
       return {
-        group: 'Tramos (9)',
+        group: legsLabel,
         id: `pal-leg-${l.id}`,
         icon: l.mode === 'flight' ? 'plane' : 'train',
         title: `Tramo ${l.index} · ${from.short} → ${to.short} (${l.date})`,
@@ -120,10 +137,10 @@ export function createCommandPalette({
         keywords: `tramo ${l.index} ${from.name} ${to.name} ${from.short} ${to.short} ${l.modeLabel} ${l.date} ${l.notes}`,
         run: () => onSelectLeg(l.id)
       };
-    });
+    }).filter(Boolean);
 
-    const stops = STOPS.map(s => ({
-      group: 'Paradas (9)',
+    const stops = trip.stops.map(s => ({
+      group: stopsLabel,
       id: `pal-stop-${s.id}`,
       icon: 'compass',
       title: `${s.order}. ${s.name} (${s.country})`,
@@ -133,8 +150,8 @@ export function createCommandPalette({
       run: () => onSelectStop(s.id)
     }));
 
-    const pois = POIS.map(p => ({
-      group: 'Puntos de interés (15)',
+    const pois = trip.pois.map(p => ({
+      group: poisLabel,
       id: `pal-poi-${p.id}`,
       icon: 'search',
       title: p.name,
@@ -144,20 +161,19 @@ export function createCommandPalette({
       run: () => onSelectPoi(p)
     }));
 
-    return [...actions, ...days, ...legs, ...stops, ...pois];
+    return { items: [...actions, ...days, ...legs, ...stops, ...pois], daysLabel, legsLabel };
   }
 
   function renderResults(queryText) {
     const q = normalizeText(queryText.trim());
-    const all = buildAllItems();
+    const { items: all, daysLabel, legsLabel } = buildAllItems();
 
     let matches;
     if (!q) {
-      // Show quick actions + first few days & legs when query is empty
       matches = [
         ...all.filter(item => item.group === 'Acciones rápidas'),
-        ...all.filter(item => item.group === 'Días (16)').slice(0, 4),
-        ...all.filter(item => item.group === 'Tramos (9)').slice(0, 3)
+        ...all.filter(item => item.group === daysLabel).slice(0, 4),
+        ...all.filter(item => item.group === legsLabel).slice(0, 3)
       ];
     } else {
       const tokens = q.split(/\s+/).filter(Boolean);

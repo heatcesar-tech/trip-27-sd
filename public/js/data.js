@@ -1,5 +1,6 @@
 export const AUTHOR_STORAGE_KEY = 'viaje_2027_author_name';
 export const DARK_MODE_STORAGE_KEY = 'viaje_2027_dark_mode';
+export const TRIP_STORAGE_KEY = 'viaje_2027_trip_draft';
 
 export const STOPS = [
   {
@@ -610,8 +611,59 @@ export const ICON_PATHS = {
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
   comment: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  rotateCcw: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  mapPin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'
 };
+
+export const EUROPEAN_CITY_PRESETS = [
+  { name: 'Florencia', short: 'FLR', country: 'Italia', coords: [11.2558, 43.7696] },
+  { name: 'Venecia', short: 'VCE', country: 'Italia', coords: [12.3155, 45.4408] },
+  { name: 'Bolonia', short: 'BLQ', country: 'Italia', coords: [11.3426, 44.4949] },
+  { name: 'Turín', short: 'TRN', country: 'Italia', coords: [7.6869, 45.0703] },
+  { name: 'Verona', short: 'VRN', country: 'Italia', coords: [10.9916, 45.4384] },
+  { name: 'Amalfi', short: 'AMA', country: 'Italia', coords: [14.6029, 40.6340] },
+  { name: 'Capri', short: 'CAP', country: 'Italia', coords: [14.2427, 40.5507] },
+  { name: 'Palermo', short: 'PMO', country: 'Italia', coords: [13.3615, 38.1157] },
+  { name: 'Lisboa', short: 'LIS', country: 'Portugal', coords: [-9.1393, 38.7223] },
+  { name: 'Coímbra', short: 'CBP', country: 'Portugal', coords: [-8.4103, 40.2033] },
+  { name: 'Sintra', short: 'SIN', country: 'Portugal', coords: [-9.3817, 38.8029] },
+  { name: 'Barcelona', short: 'BCN', country: 'España', coords: [2.1734, 41.3851] },
+  { name: 'Sevilla', short: 'SVQ', country: 'España', coords: [-5.9845, 37.3891] },
+  { name: 'Valencia', short: 'VLC', country: 'España', coords: [-0.3763, 39.4699] },
+  { name: 'Bilbao', short: 'BIO', country: 'España', coords: [-2.9350, 43.2630] },
+  { name: 'San Sebastián', short: 'EAS', country: 'España', coords: [-1.9812, 43.3183] },
+  { name: 'París', short: 'PAR', country: 'Francia', coords: [2.3522, 48.8566] },
+  { name: 'Lyon', short: 'LYS', country: 'Francia', coords: [4.8357, 45.7640] },
+  { name: 'Niza', short: 'NCE', country: 'Francia', coords: [7.2620, 43.7102] },
+  { name: 'Zúrich', short: 'ZRH', country: 'Suiza', coords: [8.5417, 47.3769] },
+  { name: 'Ámsterdam', short: 'AMS', country: 'Países Bajos', coords: [4.9041, 52.3676] },
+  { name: 'Múnich', short: 'MUC', country: 'Alemania', coords: [11.5820, 48.1351] },
+  { name: 'Viena', short: 'VIE', country: 'Austria', coords: [16.3738, 48.2082] },
+  { name: 'Praga', short: 'PRG', country: 'Chequia', coords: [14.4378, 50.0755] }
+];
+
+export function createDefaultTripData() {
+  return {
+    meta: {
+      title: 'Circuito Histórico-Arquitectónico: Italia, Oporto y Madrid',
+      datesLabel: '30 abr – 15 may 2027',
+      flightsLabel: 'Ida 23:00 · Reg. 13:00'
+    },
+    stops: structuredClone(STOPS),
+    legs: structuredClone(LEGS),
+    days: structuredClone(DAYS),
+    pois: structuredClone(POIS)
+  };
+}
 
 export const stopById = Object.fromEntries(STOPS.map(s => [s.id, s]));
 export const dayById = Object.fromEntries(DAYS.map(d => [d.id, d]));

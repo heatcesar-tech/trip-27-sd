@@ -72,6 +72,15 @@ async function initDb() {
       );
     `);
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS trip_state (
+        trip_key VARCHAR(50) PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_by VARCHAR(80) NOT NULL DEFAULT 'Sistema',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM plan_updates');
     if (rows[0] && rows[0].count === 0) {
       await pool.query(

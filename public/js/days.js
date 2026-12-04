@@ -1,12 +1,4 @@
-import {
-  DAYS,
-  LEGS,
-  ROUTE_STRIP_ITEMS,
-  SCHED_CATEGORIES,
-  STAY_GROUPS,
-  dayById,
-  stopById
-} from './data.js';
+import { SCHED_CATEGORIES } from './data.js';
 import { createIconEl } from './ui.js';
 
 function parseMinutes(hhmm) {
@@ -28,25 +20,44 @@ export function modeMatchesFilter(mode, filter) {
   return mode === 'highspeed' || mode === 'regional';
 }
 
-export function renderDetailPanel(state) {
+export function renderDetailPanel(state, store, onEditAction) {
   const el = document.getElementById('detail-content');
   if (!el) return;
   el.textContent = '';
 
+  const makeEditBtn = (label, onClick) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'apple-btn inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold glass-subtle text-[#007AFF] dark:text-[#0A84FF] hover:opacity-85';
+    btn.appendChild(createIconEl('edit', 'w-3 h-3'));
+    const s = document.createElement('span');
+    s.textContent = label;
+    btn.appendChild(s);
+    btn.addEventListener('click', onClick);
+    return btn;
+  };
+
   if (state.selectedDayId) {
-    const day = dayById[state.selectedDayId];
+    const day = store.getDayById(state.selectedDayId);
     if (!day) return;
 
     const header = document.createElement('div');
     header.className = 'flex items-center justify-between gap-2 flex-wrap';
+    const leftH = document.createElement('div');
+    leftH.className = 'flex items-center gap-2 flex-wrap';
     const pill = document.createElement('span');
     pill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
     pill.textContent = `Día ${day.num} · ${day.date}`;
     const city = document.createElement('span');
     city.className = 'text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]';
     city.textContent = day.city;
-    header.appendChild(pill);
-    header.appendChild(city);
+    leftH.appendChild(pill);
+    leftH.appendChild(city);
+    header.appendChild(leftH);
+
+    if (onEditAction) {
+      header.appendChild(makeEditBtn('Editar día', () => onEditAction('schedule', day.id)));
+    }
 
     const body = document.createElement('div');
     body.className = 'mt-3 space-y-2 text-xs text-[#3A3A3C] dark:text-[#D1D1D6]';
@@ -84,10 +95,11 @@ export function renderDetailPanel(state) {
     el.appendChild(header);
     el.appendChild(body);
   } else if (state.selectedLegId) {
-    const leg = LEGS.find(l => l.id === state.selectedLegId);
+    const leg = store.getLegById(state.selectedLegId);
     if (!leg) return;
-    const fromStop = stopById[leg.from];
-    const toStop = stopById[leg.to];
+    const fromStop = store.getStopById(leg.from);
+    const toStop = store.getStopById(leg.to);
+    if (!fromStop || !toStop) return;
 
     const badgeCls = leg.mode === 'flight'
       ? 'bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A] border-[#FF9500]/30'
@@ -100,11 +112,17 @@ export function renderDetailPanel(state) {
     const badge = document.createElement('span');
     badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}`;
     badge.textContent = leg.modeLabel;
+    const rightTop = document.createElement('div');
+    rightTop.className = 'flex items-center gap-2';
     const date = document.createElement('span');
     date.className = 'text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]';
     date.textContent = leg.date;
+    rightTop.appendChild(date);
+    if (onEditAction) {
+      rightTop.appendChild(makeEditBtn('Editar', () => onEditAction('legs', leg.id)));
+    }
     top.appendChild(badge);
-    top.appendChild(date);
+    top.appendChild(rightTop);
 
     const h3 = document.createElement('h3');
     h3.className = 'text-base font-bold text-[#1D1D1F] dark:text-white mt-2';
@@ -167,19 +185,25 @@ export function renderDetailPanel(state) {
     el.appendChild(notes);
     el.appendChild(dest);
   } else if (state.selectedStopId) {
-    const stop = stopById[state.selectedStopId];
+    const stop = store.getStopById(state.selectedStopId);
     if (!stop) return;
 
     const top = document.createElement('div');
-    top.className = 'flex items-center justify-between gap-2';
+    top.className = 'flex items-center justify-between gap-2 flex-wrap';
     const badge = document.createElement('span');
     badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
     badge.textContent = `Parada #${stop.order} · ${stop.country}`;
+    const rightTop = document.createElement('div');
+    rightTop.className = 'flex items-center gap-2';
     const dates = document.createElement('span');
     dates.className = 'text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]';
     dates.textContent = `${stop.dates} (${stop.nights} noches)`;
+    rightTop.appendChild(dates);
+    if (onEditAction) {
+      rightTop.appendChild(makeEditBtn('Editar', () => onEditAction('stops', stop.id)));
+    }
     top.appendChild(badge);
-    top.appendChild(dates);
+    top.appendChild(rightTop);
 
     const h3 = document.createElement('h3');
     h3.className = 'text-base font-bold text-[#1D1D1F] dark:text-white mt-2';
@@ -187,12 +211,17 @@ export function renderDetailPanel(state) {
 
     const body = document.createElement('div');
     body.className = 'mt-3 space-y-1.5 text-xs text-[#3A3A3C] dark:text-[#D1D1D6]';
-    [
+    const stopFields = [
       ['Historia y Arquitectura', stop.focus],
       ['Café de especialidad', stop.coffee],
       ['Gimnasio / Sauna', stop.fitness],
       ['Equipaje y Hotel', stop.luggage]
-    ].forEach(([lbl, val]) => {
+    ];
+    if (stop.nights > 0 && Number(stop.hotelPerNight) > 0) {
+      const hotelTotal = Math.round(stop.nights * Number(stop.hotelPerNight));
+      stopFields.push(['Hospedaje estimado', `€${stop.hotelPerNight}/noche (€${hotelTotal} total)`]);
+    }
+    stopFields.forEach(([lbl, val]) => {
       const p = document.createElement('p');
       const s = document.createElement('strong');
       s.className = 'text-[#1D1D1F] dark:text-white';
@@ -208,15 +237,18 @@ export function renderDetailPanel(state) {
   }
 }
 
-export function renderLegsList(state, getOpenCommentCount) {
+export function renderLegsList(state, store, getOpenCommentCount, onEditLeg) {
   const container = document.getElementById('legs-list');
   if (!container) return;
   container.textContent = '';
 
-  const filtered = LEGS.filter(l => modeMatchesFilter(l.mode, state.filter));
+  const trip = store.getTrip();
+  const filtered = trip.legs.filter(l => modeMatchesFilter(l.mode, state.filter));
   filtered.forEach(leg => {
-    const fromStop = stopById[leg.from];
-    const toStop = stopById[leg.to];
+    const fromStop = store.getStopById(leg.from);
+    const toStop = store.getStopById(leg.to);
+    if (!fromStop || !toStop) return;
+
     const isActive = state.selectedLegId === leg.id && !state.selectedDayId;
     const dotColor = leg.mode === 'flight'
       ? 'bg-[#FF9500]'
@@ -275,7 +307,10 @@ export function renderLegsList(state, getOpenCommentCount) {
     left.appendChild(modeEl);
 
     const right = document.createElement('div');
-    right.className = 'text-right shrink-0';
+    right.className = 'flex items-center gap-2 shrink-0';
+
+    const stats = document.createElement('div');
+    stats.className = 'text-right';
 
     const timeEl = document.createElement('div');
     timeEl.className = 'text-xs font-bold tabular-nums';
@@ -287,8 +322,25 @@ export function renderLegsList(state, getOpenCommentCount) {
     }`;
     costEl.textContent = leg.cost;
 
-    right.appendChild(timeEl);
-    right.appendChild(costEl);
+    stats.appendChild(timeEl);
+    stats.appendChild(costEl);
+    right.appendChild(stats);
+
+    if (onEditLeg) {
+      const editPill = document.createElement('span');
+      editPill.setAttribute('role', 'button');
+      editPill.setAttribute('tabindex', '0');
+      editPill.title = 'Editar horario y precio del tramo';
+      editPill.className = `w-6 h-6 rounded-full flex items-center justify-center transition ${
+        isActive ? 'hover:bg-white/20 dark:hover:bg-black/15' : 'hover:bg-black/10 dark:hover:bg-white/10 text-[#8E8E93]'
+      }`;
+      editPill.appendChild(createIconEl('edit', 'w-3 h-3'));
+      editPill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onEditLeg(leg.id);
+      });
+      right.appendChild(editPill);
+    }
 
     btn.appendChild(left);
     btn.appendChild(right);
@@ -296,7 +348,7 @@ export function renderLegsList(state, getOpenCommentCount) {
   });
 }
 
-function buildDayScheduleCard(day, state, onChangeCategory) {
+function buildDayScheduleCard(day, state, onChangeCategory, onEditSchedule) {
   const outer = document.createElement('div');
   outer.className = 'accordion-wrap';
 
@@ -306,8 +358,11 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
   const wrapper = document.createElement('div');
   wrapper.className = 'glass-panel mx-1.5 mt-1 mb-2 rounded-2xl p-2.5 space-y-2 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.20)] dark:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.75)] ring-1 ring-[#007AFF]/20';
 
+  const topHeader = document.createElement('div');
+  topHeader.className = 'flex items-start justify-between gap-2';
+
   const infoBox = document.createElement('div');
-  infoBox.className = 'space-y-1 text-[10px] leading-snug text-[#3A3A3C] dark:text-[#D1D1D6]';
+  infoBox.className = 'space-y-1 text-[10px] leading-snug text-[#3A3A3C] dark:text-[#D1D1D6] min-w-0';
 
   [
     ['Traslado', day.transit],
@@ -323,7 +378,23 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
     row.appendChild(span);
     infoBox.appendChild(row);
   });
-  wrapper.appendChild(infoBox);
+  topHeader.appendChild(infoBox);
+
+  if (onEditSchedule) {
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'apple-btn shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold glass-subtle text-[#007AFF] dark:text-[#0A84FF]';
+    editBtn.appendChild(createIconEl('edit', 'w-2.5 h-2.5'));
+    const txt = document.createElement('span');
+    txt.textContent = 'Editar';
+    editBtn.appendChild(txt);
+    editBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onEditSchedule(day.id);
+    });
+    topHeader.appendChild(editBtn);
+  }
+  wrapper.appendChild(topHeader);
 
   const totals = { sleep: 0, meal: 0, rest: 0, transit: 0, activity: 0 };
   const barWrap = document.createElement('div');
@@ -337,7 +408,7 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
     totals[block.category] = (totals[block.category] || 0) + dur;
 
     const seg = document.createElement('div');
-    const catMeta = SCHED_CATEGORIES[block.category];
+    const catMeta = SCHED_CATEGORIES[block.category] || SCHED_CATEGORIES.activity;
     seg.className = `${catMeta.bar} h-full border-r border-white/30 dark:border-black/40 last:border-r-0 transition-opacity`;
     seg.style.width = `${(dur / 1440) * 100}%`;
     seg.title = `${block.start}–${block.end} · ${catMeta.label}: ${block.title}`;
@@ -408,7 +479,7 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
   );
 
   visibleBlocks.forEach(block => {
-    const catMeta = SCHED_CATEGORIES[block.category];
+    const catMeta = SCHED_CATEGORIES[block.category] || SCHED_CATEGORIES.activity;
     const dur = Math.max(0, parseMinutes(block.end) - parseMinutes(block.start));
 
     const row = document.createElement('div');
@@ -433,6 +504,12 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
 
     top.appendChild(timeEl);
     top.appendChild(badge);
+    if (Number(block.cost) > 0) {
+      const costBadge = document.createElement('span');
+      costBadge.className = 'inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-semibold bg-[#34C759]/12 text-[#1E7E34] dark:text-[#30D158] border border-[#34C759]/25 tabular-nums';
+      costBadge.textContent = `€${Math.round(Number(block.cost))}`;
+      top.appendChild(costBadge);
+    }
 
     const title = document.createElement('div');
     title.className = 'text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5 leading-tight';
@@ -461,14 +538,15 @@ function buildDayScheduleCard(day, state, onChangeCategory) {
   return outer;
 }
 
-export function renderDaysList(state, getOpenCommentCount, handlers) {
+export function renderDaysList(state, store, getOpenCommentCount, handlers) {
   const container = document.getElementById('days-list');
   if (!container) return;
   container.textContent = '';
 
+  const stayGroups = store.computeStayGroups();
   let expandedCardEl = null;
 
-  STAY_GROUPS.forEach(group => {
+  stayGroups.forEach(group => {
     const groupRow = document.createElement('div');
     groupRow.className = 'flex items-stretch gap-1.5';
 
@@ -476,7 +554,7 @@ export function renderDaysList(state, getOpenCommentCount, handlers) {
     daysCol.className = 'flex-1 min-w-0 space-y-1';
 
     group.dayIds.forEach(dayId => {
-      const day = dayById[dayId];
+      const day = store.getDayById(dayId);
       if (!day) return;
 
       const isActive = state.selectedDayId === day.id;
@@ -554,7 +632,7 @@ export function renderDaysList(state, getOpenCommentCount, handlers) {
       itemWrap.appendChild(btn);
 
       if (isExpanded) {
-        const card = buildDayScheduleCard(day, state, handlers.onChangeCategory);
+        const card = buildDayScheduleCard(day, state, handlers.onChangeCategory, handlers.onEditSchedule);
         expandedCardEl = card;
         itemWrap.appendChild(card);
       }
@@ -604,12 +682,13 @@ export function renderDaysList(state, getOpenCommentCount, handlers) {
   }
 }
 
-export function renderRouteStrip(state) {
+export function renderRouteStrip(state, store) {
   const strip = document.getElementById('route-strip');
   if (!strip) return;
   strip.textContent = '';
 
-  ROUTE_STRIP_ITEMS.forEach(item => {
+  const items = store.computeRouteStrip();
+  items.forEach(item => {
     const active = state.selectedStopId === item.id;
     const btn = document.createElement('button');
     btn.type = 'button';

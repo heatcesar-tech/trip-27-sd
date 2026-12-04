@@ -1,9 +1,9 @@
-import { AUTHOR_STORAGE_KEY, dayById, legById, stopById } from './data.js';
+import { AUTHOR_STORAGE_KEY } from './data.js';
 import { showToast } from './ui.js';
 
-export function getSelectionContext(state) {
+export function getSelectionContext(state, store) {
   if (state.selectedDayId) {
-    const day = dayById[state.selectedDayId];
+    const day = store.getDayById(state.selectedDayId);
     if (day) {
       return {
         target_type: 'day',
@@ -13,17 +13,19 @@ export function getSelectionContext(state) {
     }
   }
   if (state.selectedLegId) {
-    const leg = legById[state.selectedLegId];
-    if (leg) {
+    const leg = store.getLegById(state.selectedLegId);
+    const from = leg ? store.getStopById(leg.from) : null;
+    const to = leg ? store.getStopById(leg.to) : null;
+    if (leg && from && to) {
       return {
         target_type: 'leg',
         target_id: leg.id,
-        target_label: `Tramo ${leg.index} · ${stopById[leg.from].short} → ${stopById[leg.to].short}`
+        target_label: `Tramo ${leg.index} · ${from.short} → ${to.short}`
       };
     }
   }
   if (state.selectedStopId) {
-    const stop = stopById[state.selectedStopId];
+    const stop = store.getStopById(state.selectedStopId);
     if (stop) {
       return {
         target_type: 'stop',
@@ -39,7 +41,7 @@ export function getSelectionContext(state) {
   };
 }
 
-export function getActiveFormContext(state) {
+export function getActiveFormContext(state, store) {
   if (state.commentForceGeneral) {
     return {
       target_type: 'general',
@@ -47,7 +49,7 @@ export function getActiveFormContext(state) {
       target_label: 'Comentario General'
     };
   }
-  return getSelectionContext(state);
+  return getSelectionContext(state, store);
 }
 
 function formatDateTime(isoString) {
@@ -62,7 +64,7 @@ function formatDateTime(isoString) {
   }
 }
 
-export function createCommentsController({ state, onCountsChanged, onFocusTarget }) {
+export function createCommentsController({ state, store, onCountsChanged, onFocusTarget }) {
   const listEl = document.getElementById('comments-list');
   const emptyEl = document.getElementById('comments-empty');
   const authorInput = document.getElementById('comment-author');
@@ -106,7 +108,7 @@ export function createCommentsController({ state, onCountsChanged, onFocusTarget
     const allCount = state.comments.length;
     const openCount = state.comments.filter(c => c.status === 'open').length;
     const resolvedCount = state.comments.filter(c => c.status === 'resolved').length;
-    const sel = getSelectionContext(state);
+    const sel = getSelectionContext(state, store);
     const currentCount = state.comments.filter(
       c => c.target_type === sel.target_type && c.target_id === sel.target_id
     ).length;
@@ -165,7 +167,7 @@ export function createCommentsController({ state, onCountsChanged, onFocusTarget
 
     listEl.textContent = '';
 
-    const sel = getSelectionContext(state);
+    const sel = getSelectionContext(state, store);
     const filtered = state.comments.filter(c => {
       if (state.commentFilter === 'open') return c.status === 'open';
       if (state.commentFilter === 'resolved') return c.status === 'resolved';
@@ -453,8 +455,8 @@ export function createCommentsController({ state, onCountsChanged, onFocusTarget
   }
 
   function syncCommentContextUI() {
-    const ctx = getActiveFormContext(state);
-    const sel = getSelectionContext(state);
+    const ctx = getActiveFormContext(state, store);
+    const sel = getSelectionContext(state, store);
     const badge = document.getElementById('comment-context-badge');
     const toggleBtn = document.getElementById('toggle-general-context');
     const navCtx = document.getElementById('nav-active-context');
@@ -484,7 +486,7 @@ export function createCommentsController({ state, onCountsChanged, onFocusTarget
       }
 
       localStorage.setItem(AUTHOR_STORAGE_KEY, authorName);
-      const ctx = getActiveFormContext(state);
+      const ctx = getActiveFormContext(state, store);
       const tempId = `temp-${Date.now()}`;
       const optimistic = {
         id: tempId,

@@ -21,7 +21,7 @@ app.use(
   })
 );
 app.use(cors());
-app.use(express.json({ limit: '32kb' }));
+app.use(express.json({ limit: '512kb' }));
 
 // Handle malformed JSON payloads cleanly
 app.use((err, _req, res, next) => {

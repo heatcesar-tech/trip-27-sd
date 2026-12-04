@@ -1,4 +1,3 @@
-import { LEGS, POIS, STOPS, stopById } from './data.js';
 import { createIconEl, prefersReducedMotion } from './ui.js';
 
 const STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
@@ -28,18 +27,6 @@ function createRouteCoords(fromCoords, toCoords, steps = 48, bend = 0) {
   return coords;
 }
 
-function getLegCoords(leg) {
-  const from = stopById[leg.from].coords;
-  const to = stopById[leg.to].coords;
-  if (leg.mode === 'flight') {
-    return createRouteCoords(from, to, 56, 0.14);
-  }
-  if (leg.id === 'leg-6') {
-    return createRouteCoords(from, to, 40, -0.16);
-  }
-  return createRouteCoords(from, to, 40, 0);
-}
-
 function interpolateLinePoint(coords, progress) {
   const clamped = Math.max(0, Math.min(1, progress));
   const maxIdx = coords.length - 1;
@@ -55,7 +42,7 @@ function interpolateLinePoint(coords, progress) {
   return { coord: [lon, lat], bearing, partialCoords: coords.slice(0, idx + 1).concat([[lon, lat]]) };
 }
 
-export function createMapController({ getState, onSelectLeg, onSelectStop, onPlaybackChange }) {
+export function createMapController({ getState, store, onSelectLeg, onSelectStop, onPlaybackChange }) {
   const container = document.getElementById('route-map');
   const statusEl = document.getElementById('map-status');
   const tooltipEl = document.getElementById('map-tooltip');
@@ -67,6 +54,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     return {
       setTheme() {},
       updateRouteState() {},
+      rebuildRoute() {},
       toggle3D() { return false; },
       resetNorth() {},
       zoomIn() {},
@@ -74,9 +62,12 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       fitAllStops() {},
       focusLeg() {},
       focusStop() {},
+      focusCoords() {},
       focusPreset() {},
       togglePlayback() {},
-      stopPlayback() {}
+      stopPlayback() {},
+      startPickLocation() {},
+      cancelPickLocation() {}
     };
   }
 
@@ -86,8 +77,33 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
   let playbackRaf = null;
   let playbackLegIdx = 0;
   let playbackLegStart = 0;
+  let legCoordsById = {};
+  let pickCallback = null;
 
-  const legCoordsById = Object.fromEntries(LEGS.map(l => [l.id, getLegCoords(l)]));
+  function computeLegCoords(leg) {
+    const fromStop = store.getStopById(leg.from);
+    const toStop = store.getStopById(leg.to);
+    if (!fromStop || !toStop) return null;
+    if (leg.mode === 'flight') {
+      return createRouteCoords(fromStop.coords, toStop.coords, 56, 0.14);
+    }
+    if (leg.id === 'leg-6') {
+      return createRouteCoords(fromStop.coords, toStop.coords, 40, -0.16);
+    }
+    return createRouteCoords(fromStop.coords, toStop.coords, 40, 0);
+  }
+
+  function refreshLegCoordsMap() {
+    const trip = store.getTrip();
+    const next = {};
+    trip.legs.forEach(leg => {
+      const coords = computeLegCoords(leg);
+      if (coords) next[leg.id] = coords;
+    });
+    legCoordsById = next;
+  }
+
+  refreshLegCoordsMap();
 
   const map = new window.maplibregl.Map({
     container,
@@ -100,39 +116,46 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     attributionControl: true
   });
 
-  // Stop & Time-Pill HTML markers
   const stopMarkers = new Map();
   const pillMarkers = new Map();
   let playbackMarker = null;
   let playbackIconWrapper = null;
 
   function buildGeoJsonLegs(state) {
+    const trip = store.getTrip();
     return {
       type: 'FeatureCollection',
-      features: LEGS.map(leg => ({
-        type: 'Feature',
-        properties: {
-          id: leg.id,
-          mode: leg.mode,
-          active: state.selectedLegId === leg.id,
-          dimmed: !modeMatchesFilter(leg.mode, state.filter),
-          modeLabel: leg.modeLabel,
-          transitTime: leg.transitTime,
-          cost: leg.cost,
-          title: `${stopById[leg.from].name} → ${stopById[leg.to].name}`
-        },
-        geometry: {
-          type: 'LineString',
-          coordinates: legCoordsById[leg.id]
-        }
-      }))
+      features: trip.legs
+        .filter(leg => Array.isArray(legCoordsById[leg.id]))
+        .map(leg => {
+          const fromStop = store.getStopById(leg.from);
+          const toStop = store.getStopById(leg.to);
+          return {
+            type: 'Feature',
+            properties: {
+              id: leg.id,
+              mode: leg.mode,
+              active: state.selectedLegId === leg.id,
+              dimmed: !modeMatchesFilter(leg.mode, state.filter),
+              modeLabel: leg.modeLabel,
+              transitTime: leg.transitTime,
+              cost: leg.cost,
+              title: `${fromStop ? fromStop.name : leg.from} → ${toStop ? toStop.name : leg.to}`
+            },
+            geometry: {
+              type: 'LineString',
+              coordinates: legCoordsById[leg.id]
+            }
+          };
+        })
     };
   }
 
   function buildGeoJsonPois() {
+    const trip = store.getTrip();
     return {
       type: 'FeatureCollection',
-      features: POIS.map(poi => ({
+      features: trip.pois.map(poi => ({
         type: 'Feature',
         properties: { id: poi.id, name: poi.name },
         geometry: { type: 'Point', coordinates: poi.coords }
@@ -168,6 +191,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
   function addOrUpdateRouteLayers() {
     const state = getState();
     const legsData = buildGeoJsonLegs(state);
+    const poisData = buildGeoJsonPois();
 
     if (map.getSource('legs')) {
       map.getSource('legs').setData(legsData);
@@ -182,8 +206,10 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       });
     }
 
-    if (!map.getSource('pois')) {
-      map.addSource('pois', { type: 'geojson', data: buildGeoJsonPois() });
+    if (map.getSource('pois')) {
+      map.getSource('pois').setData(poisData);
+    } else {
+      map.addSource('pois', { type: 'geojson', data: poisData });
     }
 
     if (!map.getLayer('legs-active-glow')) {
@@ -312,10 +338,28 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     if (tooltipEl) tooltipEl.classList.add('hidden');
   }
 
-  function createMarkers() {
-    if (stopMarkers.size > 0) return;
+  function clearAllMarkers() {
+    stopMarkers.forEach(({ marker }) => marker.remove());
+    stopMarkers.clear();
+    pillMarkers.forEach(({ marker }) => marker.remove());
+    pillMarkers.clear();
+  }
 
-    const uniqueNodes = STOPS.filter(s => s.id !== 'madrid-end');
+  function createMarkers() {
+    clearAllMarkers();
+    const trip = store.getTrip();
+
+    // Deduplicate identical coordinates (e.g., Madrid start & end share coords)
+    const coordSeen = new Map();
+    const uniqueNodes = [];
+    trip.stops.forEach(s => {
+      const key = `${s.coords[0].toFixed(3)},${s.coords[1].toFixed(3)}`;
+      if (!coordSeen.has(key)) {
+        coordSeen.set(key, s);
+        uniqueNodes.push(s);
+      }
+    });
+
     uniqueNodes.forEach(stop => {
       const el = document.createElement('button');
       el.type = 'button';
@@ -328,17 +372,19 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       const lbl = document.createElement('span');
       lbl.className = 'stop-lbl px-2 py-0.5 rounded-full text-[10.5px] font-semibold shadow-sm backdrop-blur-md border transition-colors whitespace-nowrap';
       lbl.textContent = stop.id === 'madrid-start'
-        ? '1/9. Madrid (MAD)'
+        ? '1. Madrid (MAD)'
         : `${stop.order}. ${stop.name.replace(' (Tránsito)', '').replace(' (Transbordo)', '')}`;
 
       el.appendChild(dot);
       el.appendChild(lbl);
 
       el.addEventListener('click', (e) => {
+        if (pickCallback) return;
         e.stopPropagation();
         onSelectStop(stop.id);
       });
       el.addEventListener('mousemove', () => {
+        if (pickCallback) return;
         const markerPos = map.project(stop.coords);
         showTooltipAt(
           markerPos,
@@ -355,8 +401,9 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       stopMarkers.set(stop.id, { marker, el, dot, lbl, stop });
     });
 
-    LEGS.forEach(leg => {
+    trip.legs.forEach(leg => {
       const coords = legCoordsById[leg.id];
+      if (!coords || coords.length === 0) return;
       const mid = coords[Math.floor(coords.length / 2)];
       const el = document.createElement('div');
       el.className = 'map-time-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold shadow-sm backdrop-blur-md border whitespace-nowrap tabular-nums';
@@ -375,12 +422,15 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       pillMarkers.set(leg.id, { marker, el, leg });
     });
 
-    const playEl = document.createElement('div');
-    playEl.className = 'hidden pointer-events-none w-7 h-7 rounded-full bg-[#007AFF] text-white shadow-lg ring-2 ring-white flex items-center justify-center';
-    playbackIconWrapper = playEl;
-    playbackMarker = new window.maplibregl.Marker({ element: playEl, anchor: 'center' })
-      .setLngLat(STOPS[0].coords)
-      .addTo(map);
+    if (!playbackMarker) {
+      const playEl = document.createElement('div');
+      playEl.className = 'hidden pointer-events-none w-7 h-7 rounded-full bg-[#007AFF] text-white shadow-lg ring-2 ring-white flex items-center justify-center';
+      playbackIconWrapper = playEl;
+      const initialCoords = trip.stops[0] ? trip.stops[0].coords : [3.5, 42.2];
+      playbackMarker = new window.maplibregl.Marker({ element: playEl, anchor: 'center' })
+        .setLngLat(initialCoords)
+        .addTo(map);
+    }
   }
 
   function refreshMarkers() {
@@ -436,14 +486,24 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     if (interactionsBound) return;
     interactionsBound = true;
 
+    map.on('click', (e) => {
+      if (pickCallback) {
+        const cb = pickCallback;
+        cancelPickLocation();
+        cb([Number(e.lngLat.lng.toFixed(4)), Number(e.lngLat.lat.toFixed(4))]);
+      }
+    });
+
     ['legs-train', 'legs-flight'].forEach(layerId => {
       map.on('click', layerId, (e) => {
+        if (pickCallback) return;
         if (!e.features || !e.features.length) return;
         const legId = e.features[0].properties.id;
         if (legId) onSelectLeg(legId);
       });
 
       map.on('mousemove', layerId, (e) => {
+        if (pickCallback) return;
         map.getCanvas().style.cursor = 'pointer';
         if (!e.features || !e.features.length) return;
         const p = e.features[0].properties;
@@ -451,6 +511,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       });
 
       map.on('mouseleave', layerId, () => {
+        if (pickCallback) return;
         map.getCanvas().style.cursor = '';
         hideTooltip();
       });
@@ -461,6 +522,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
 
   map.on('style.load', () => {
     if (statusEl) statusEl.style.display = 'none';
+    refreshLegCoordsMap();
     ensure3DBuildings(currentStyleDark);
     addOrUpdateRouteLayers();
     createMarkers();
@@ -486,9 +548,30 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     ro.observe(container);
   }
 
+  function rebuildRoute() {
+    refreshLegCoordsMap();
+    if (map.isStyleLoaded()) {
+      addOrUpdateRouteLayers();
+      createMarkers();
+      refreshMarkers();
+    }
+  }
+
+  function startPickLocation(onPicked) {
+    pickCallback = onPicked;
+    map.getCanvas().style.cursor = 'crosshair';
+  }
+
+  function cancelPickLocation() {
+    pickCallback = null;
+    map.getCanvas().style.cursor = '';
+  }
+
   function fitAllStops(animate = true) {
+    const trip = store.getTrip();
+    if (trip.stops.length === 0) return;
     const bounds = new window.maplibregl.LngLatBounds();
-    STOPS.forEach(s => bounds.extend(s.coords));
+    trip.stops.forEach(s => bounds.extend(s.coords));
     map.fitBounds(bounds, {
       padding: 64,
       maxZoom: 7,
@@ -512,7 +595,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
   }
 
   function focusStop(stopId) {
-    const stop = stopById[stopId];
+    const stop = store.getStopById(stopId);
     if (!stop) return;
     map.flyTo({
       center: stop.coords,
@@ -544,13 +627,19 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       return;
     }
     const bounds = new window.maplibregl.LngLatBounds();
-    if (preset === 'italy') {
-      [stopById.milan.coords, stopById.roma.coords, stopById.sorrento.coords].forEach(c => bounds.extend(c));
-    } else if (preset === 'campania') {
-      [stopById.napoles.coords, stopById.pompeya.coords, stopById.sorrento.coords].forEach(c => bounds.extend(c));
-    } else if (preset === 'iberia') {
-      [stopById.oporto.coords, stopById.vigo.coords, stopById['madrid-start'].coords].forEach(c => bounds.extend(c));
+    const pick = (ids) => ids.forEach(id => {
+      const s = store.getStopById(id);
+      if (s) bounds.extend(s.coords);
+    });
+    if (preset === 'italy') pick(['milan', 'roma', 'sorrento']);
+    else if (preset === 'campania') pick(['napoles', 'pompeya', 'sorrento']);
+    else if (preset === 'iberia') pick(['oporto', 'vigo', 'madrid-start']);
+
+    if (bounds.isEmpty()) {
+      fitAllStops(true);
+      return;
     }
+
     map.fitBounds(bounds, {
       padding: 72,
       maxZoom: 11.5,
@@ -575,7 +664,8 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
   function runPlaybackStep(timestamp) {
     if (!playbackActive) return;
 
-    const visibleLegs = LEGS.filter(l => modeMatchesFilter(l.mode, getState().filter));
+    const trip = store.getTrip();
+    const visibleLegs = trip.legs.filter(l => modeMatchesFilter(l.mode, getState().filter) && legCoordsById[l.id]);
     if (visibleLegs.length === 0) {
       stopPlayback();
       return;
@@ -631,7 +721,8 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       stopPlayback();
       return;
     }
-    const visibleLegs = LEGS.filter(l => modeMatchesFilter(l.mode, getState().filter));
+    const trip = store.getTrip();
+    const visibleLegs = trip.legs.filter(l => modeMatchesFilter(l.mode, getState().filter) && legCoordsById[l.id]);
     if (visibleLegs.length === 0) return;
 
     const currentIdx = visibleLegs.findIndex(l => l.id === getState().selectedLegId);
@@ -654,6 +745,7 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
       }
       refreshMarkers();
     },
+    rebuildRoute,
     toggle3D() {
       is3D = !is3D;
       ensure3DBuildings(currentStyleDark);
@@ -683,6 +775,8 @@ export function createMapController({ getState, onSelectLeg, onSelectStop, onPla
     focusCoords,
     focusPreset,
     togglePlayback,
-    stopPlayback
+    stopPlayback,
+    startPickLocation,
+    cancelPickLocation
   };
 }
