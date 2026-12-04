@@ -65,6 +65,7 @@ Aplicación web full-stack (Node.js + Express + PostgreSQL + D3/TopoJSON + Tailw
 ## Endpoints de la API
 
 - `GET /api/health` — Verifica conexión a PostgreSQL (`SELECT 1`).
+- `GET /api/sync` — Endpoint ligero de keep-alive para mantener el servidor de Render activo y verificar su estado.
 - `GET /api/comments` — Lista comentarios (filtros opcionales: `target_type`, `target_id`, `status`).
 - `POST /api/comments` — Crea un nuevo comentario (texto plano sanitizado).
 - `PATCH /api/comments/:id` — Actualiza el estado (`open` | `resolved`).

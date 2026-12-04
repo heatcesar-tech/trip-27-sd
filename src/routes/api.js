@@ -48,6 +48,25 @@ router.get('/health', async (_req, res) => {
   }
 });
 
+// GET /api/sync
+router.get('/sync', async (_req, res) => {
+  let dbOk = false;
+  try {
+    const result = await checkHealth();
+    dbOk = Boolean(result && result.ok);
+  } catch (err) {
+    console.warn('[API] Sync DB check warning:', err && err.message ? err.message : err);
+  }
+
+  return res.json({
+    ok: true,
+    status: 'awake',
+    db: dbOk,
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.floor(process.uptime())
+  });
+});
+
 // GET /api/comments
 router.get('/comments', async (req, res, next) => {
   const pool = requirePool(res);

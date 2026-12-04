@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { initDb } = require('./src/db');
+const { startKeepAliveSync } = require('./src/sync');
 const apiRouter = require('./src/routes/api');
 
 const app = express();
@@ -51,6 +52,7 @@ async function start() {
   await initDb();
   app.listen(PORT, () => {
     console.log(`[SERVER] Viaje Europa 2027 escuchando en http://localhost:${PORT}`);
+    startKeepAliveSync(PORT);
   });
 }
 
