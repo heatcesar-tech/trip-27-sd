@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const helmet = require('helmet');
 const { initDb } = require('./src/db');
@@ -13,6 +14,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.disable('x-powered-by');
 
+app.use(compression());
 app.use(
   helmet({
     contentSecurityPolicy: false
@@ -36,7 +38,16 @@ app.use('/api', (_req, res) => {
 });
 
 const publicDir = path.join(__dirname, 'public');
-app.use(express.static(publicDir));
+app.use(
+  express.static(publicDir, {
+    maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    }
+  })
+);
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
