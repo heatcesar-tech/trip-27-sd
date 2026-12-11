@@ -17,6 +17,7 @@
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
+  select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
     outline: 2px solid #007AFF;
@@ -26,6 +27,7 @@
   html.dark button:focus-visible,
   html.dark a:focus-visible,
   html.dark input:focus-visible,
+  html.dark select:focus-visible,
   html.dark textarea:focus-visible,
   html.dark [tabindex]:focus-visible {
     outline-color: #0A84FF;
@@ -76,6 +78,21 @@ html.dark .glass-panel {
 html.dark .glass-subtle {
   background: rgba(44, 44, 46, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Avoid double backdrop-filter inside already-blurred glass surfaces (helps WebGL FPS) */
+.glass-panel .glass-subtle,
+.palette-dialog .glass-subtle,
+.mobile-sheet .glass-subtle {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 767px) {
+  .glass-panel {
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+  }
 }
 
 /* Sliding Pill Segmented Control */
@@ -393,6 +410,66 @@ html.dark .palette-dialog {
 html.dark .palette-row[data-highlighted='true'] {
   background: rgba(10, 132, 255, 0.22);
   color: #FFFFFF;
+}
+
+@media (pointer: coarse) {
+  .touch-target {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding-bottom: 0 !important;
+  }
+
+  #nav-shell,
+  #toast-root,
+  #trip-designer-modal,
+  #command-palette,
+  #shortcuts-modal,
+  #updates-drawer,
+  #comment-form,
+  #btn-open-designer,
+  #toggle-updates-btn,
+  #btn-currency-toggle,
+  #btn-jump-comment,
+  #map-section .absolute {
+    display: none !important;
+  }
+
+  .glass-panel,
+  .glass-subtle {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-sheet {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    transform: none !important;
+    padding: 0 !important;
+  }
+
+  #legs-list,
+  #days-list,
+  #comments-list,
+  .mobile-sheet-body {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #legs-list.hidden,
+  #days-list.hidden {
+    display: block !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

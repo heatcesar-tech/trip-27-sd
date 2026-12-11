@@ -59,8 +59,72 @@ const store = createTripStore({
   }
 });
 
+function syncTripMetaUI() {
+  const meta = store.getTrip().meta || {};
+  const titleEl = document.getElementById('trip-title');
+  if (titleEl && meta.title) titleEl.textContent = meta.title;
+
+  const datesEl = document.getElementById('trip-dates-label');
+  if (datesEl && meta.datesLabel) datesEl.textContent = meta.datesLabel;
+
+  const flightsEl = document.getElementById('trip-flights-label');
+  if (flightsEl) {
+    flightsEl.textContent = meta.flightsLabel || '';
+    flightsEl.classList.toggle('hidden', !meta.flightsLabel);
+  }
+
+  if (meta.title) {
+    document.title = `${meta.title} — Mapa 3D, Cronograma y Revisión`;
+  }
+
+  const currBtn = document.getElementById('btn-currency-toggle');
+  if (currBtn) {
+    currBtn.textContent = meta.currency === 'MXN' ? '$ MXN' : '€ EUR';
+  }
+}
+
+function renderMapPresets() {
+  const wrap = document.getElementById('map-presets');
+  if (!wrap) return;
+  wrap.textContent = '';
+
+  const trip = store.getTrip();
+  const countries = [];
+  const seen = new Set();
+  trip.stops.forEach(s => {
+    const c = (s.country || '').trim();
+    if (!c) return;
+    const key = c.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      countries.push(c);
+    }
+  });
+
+  const presets = [['full', 'Ruta completa']];
+  countries.forEach(c => {
+    presets.push([`country:${c}`, c]);
+    if (c.toLowerCase() === 'italia' && store.getStopById('napoles') && store.getStopById('sorrento')) {
+      presets.push(['campania', 'Campania']);
+    }
+  });
+
+  presets.forEach(([key, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.preset = key;
+    btn.className = 'preset-btn apple-btn px-3 py-1 rounded-full text-xs font-medium glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7]';
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      if (mapCtrl) mapCtrl.focusPreset(key);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
 function syncDynamicCounters() {
   const m = store.computeMetrics();
+  syncTripMetaUI();
 
   const kpiNights = document.getElementById('kpi-nights');
   if (kpiNights) kpiNights.textContent = `${m.totalNights} ${m.totalNights === 1 ? 'noche' : 'noches'}`;
@@ -103,6 +167,8 @@ function syncDynamicCounters() {
 
   requestAnimationFrame(() => refreshAllSegmentedControls());
 }
+
+syncDynamicCounters();
 
 function syncThemeButton(animate = false) {
   const icon = document.getElementById('theme-icon');
@@ -175,6 +241,42 @@ function syncNavbarContext() {
   if (progress) progress.style.width = `${pct}%`;
 }
 
+const staleTabs = { legs: true, days: true };
+
+function renderActiveSideList() {
+  const getCount = commentsCtrl ? commentsCtrl.getOpenCommentCount : () => 0;
+  if (state.sideTab === 'legs') {
+    renderLegsList(
+      state,
+      store,
+      getCount,
+      (legId) => {
+        if (designerCtrl) designerCtrl.open('legs', legId);
+      },
+      () => applyTransportFilter('all')
+    );
+    staleTabs.legs = false;
+  } else {
+    renderDaysList(state, store, getCount, {
+      onSelectStop: selectStop,
+      onChangeCategory(catKey) {
+        state.scheduleCategory = catKey;
+        staleTabs.days = true;
+        renderActiveSideList();
+        syncNavbarContext();
+      },
+      onEditSchedule(dayId) {
+        if (designerCtrl) designerCtrl.open('schedule', dayId);
+      },
+      onAfterRender() {
+        initSegmentedControls(document.getElementById('days-list'));
+        refreshAllSegmentedControls();
+      }
+    });
+    staleTabs.days = false;
+  }
+}
+
 function syncSideTabUI(tabName) {
   state.sideTab = tabName;
   const legsList = document.getElementById('legs-list');
@@ -198,30 +300,19 @@ function syncSideTabUI(tabName) {
   }`;
 
   updateSegmentedGroup(tabLegs.parentElement);
+
+  if (staleTabs[tabName] && commentsCtrl) {
+    renderActiveSideList();
+  }
 }
 
 function renderListsAndDetail() {
-  const getCount = commentsCtrl ? commentsCtrl.getOpenCommentCount : () => 0;
   renderDetailPanel(state, store, (tab, id) => {
     if (designerCtrl) designerCtrl.open(tab, id);
   });
-  renderLegsList(state, store, getCount, (legId) => {
-    if (designerCtrl) designerCtrl.open('legs', legId);
-  });
-  renderDaysList(state, store, getCount, {
-    onSelectStop: selectStop,
-    onChangeCategory(catKey) {
-      state.scheduleCategory = catKey;
-      renderListsAndDetail();
-    },
-    onEditSchedule(dayId) {
-      if (designerCtrl) designerCtrl.open('schedule', dayId);
-    },
-    onAfterRender() {
-      initSegmentedControls(document.getElementById('days-list'));
-      refreshAllSegmentedControls();
-    }
-  });
+  staleTabs.legs = true;
+  staleTabs.days = true;
+  renderActiveSideList();
   renderRouteStrip(state, store);
   syncNavbarContext();
 }
@@ -410,6 +501,7 @@ function onTripMutated({ resetSelection = false, focusStopId = null, focusLegId 
 
   ensureValidSelection();
   syncDynamicCounters();
+  renderMapPresets();
 
   if (mapCtrl) {
     if (rebuildMap) mapCtrl.rebuildRoute();
@@ -500,6 +592,13 @@ paletteCtrl = createCommandPalette({
   },
   onAction(action) {
     if (action === 'openDesigner') designerCtrl.open('stops');
+    else if (action === 'openBudget') designerCtrl.open('budget');
+    else if (action === 'toggleCurrency') {
+      store.toggleCurrency().then(() => {
+        onTripMutated({});
+        showToast(`Moneda cambiada a ${store.getTrip().meta.currency}`, 'info');
+      });
+    }
     else if (action === 'toggle3d') toggle3DView();
     else if (action === 'toggleTheme') toggleDarkMode();
     else if (action === 'togglePlay') mapCtrl.togglePlayback();
@@ -517,8 +616,17 @@ syncPlayButton(false);
 document.getElementById('theme-toggle')?.addEventListener('click', toggleDarkMode);
 document.getElementById('nav-share')?.addEventListener('click', handleShareClick);
 document.getElementById('nav-search')?.addEventListener('click', () => paletteCtrl.open());
+document.getElementById('nav-active-trigger')?.addEventListener('click', () => paletteCtrl.open());
+document.getElementById('nav-prev')?.addEventListener('click', () => stepActiveElement(-1));
+document.getElementById('nav-next')?.addEventListener('click', () => stepActiveElement(1));
+document.getElementById('nav-play')?.addEventListener('click', () => mapCtrl.togglePlayback());
 document.getElementById('nav-designer')?.addEventListener('click', () => designerCtrl.open('stops'));
 document.getElementById('btn-open-designer')?.addEventListener('click', () => designerCtrl.open('stops', 'new'));
+document.getElementById('btn-currency-toggle')?.addEventListener('click', async () => {
+  await store.toggleCurrency();
+  onTripMutated({});
+  showToast(`Moneda cambiada a ${store.getTrip().meta.currency}`, 'info');
+});
 document.getElementById('nav-3d')?.addEventListener('click', toggle3DView);
 
 document.getElementById('map-3d-toggle')?.addEventListener('click', toggle3DView);
@@ -584,20 +692,11 @@ document.querySelectorAll('[data-kpi-action]').forEach(btn => {
   });
 });
 
-document.querySelectorAll('.preset-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    mapCtrl.focusPreset(btn.dataset.preset);
-  });
-});
-
 document.getElementById('tab-legs')?.addEventListener('click', () => syncSideTabUI('legs'));
-document.getElementById('tab-days')?.addEventListener('click', () => {
-  syncSideTabUI('days');
-  renderListsAndDetail();
-});
+document.getElementById('tab-days')?.addEventListener('click', () => syncSideTabUI('days'));
 
 document.getElementById('legs-list')?.addEventListener('click', (e) => {
-  if (e.target.closest('button') && !e.target.closest('.leg-item')) return;
+  if (e.target.closest('.leg-edit-btn')) return;
   const btn = e.target.closest('.leg-item');
   if (btn) selectLeg(btn.dataset.legId, { focusMap: true });
 });
@@ -729,6 +828,7 @@ async function initApp() {
   await store.loadTrip();
   ensureValidSelection();
   syncDynamicCounters();
+  renderMapPresets();
 
   const initialTarget = readUrlState(store);
   if (initialTarget) {
@@ -747,6 +847,7 @@ async function initApp() {
   }
 
   mapCtrl.rebuildRoute();
+  renderMapPresets();
 
   initFloatingNav();
   initSegmentedControls();
@@ -758,3 +859,9 @@ async function initApp() {
 }
 
 initApp();
+
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

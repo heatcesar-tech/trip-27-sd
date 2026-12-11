@@ -204,6 +204,93 @@ export async function copyShareUrl() {
   }
 }
 
+// ---------------- Modal Accessibility (Scroll Lock, Focus Trap, Restore) ----------------
+const openModalStack = [];
+const modalFocusState = new WeakMap();
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  const selectors = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ');
+  return Array.from(container.querySelectorAll(selectors)).filter(
+    el => el.offsetParent !== null && !el.closest('.hidden')
+  );
+}
+
+export function openModalA11y(modalEl, initialFocusEl = null) {
+  if (!modalEl) return;
+  const existingIdx = openModalStack.indexOf(modalEl);
+  if (existingIdx !== -1) {
+    openModalStack.splice(existingIdx, 1);
+  }
+  const existingState = modalFocusState.get(modalEl);
+  if (existingState?.trapHandler) {
+    modalEl.removeEventListener('keydown', existingState.trapHandler);
+  }
+
+  const prevFocused = existingState?.prevFocused || document.activeElement;
+  const trapHandler = (e) => {
+    if (e.key !== 'Tab') return;
+    const focusables = getFocusableElements(modalEl);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  modalEl.addEventListener('keydown', trapHandler);
+  modalFocusState.set(modalEl, { prevFocused, trapHandler });
+  openModalStack.push(modalEl);
+  document.body.style.overflow = 'hidden';
+
+  requestAnimationFrame(() => {
+    if (initialFocusEl && modalEl.contains(initialFocusEl) && initialFocusEl.offsetParent !== null) {
+      initialFocusEl.focus();
+      return;
+    }
+    const focusables = getFocusableElements(modalEl);
+    if (focusables[0]) focusables[0].focus();
+  });
+}
+
+export function closeModalA11y(modalEl) {
+  if (!modalEl) return;
+  const idx = openModalStack.indexOf(modalEl);
+  if (idx !== -1) openModalStack.splice(idx, 1);
+
+  const st = modalFocusState.get(modalEl);
+  if (st?.trapHandler) {
+    modalEl.removeEventListener('keydown', st.trapHandler);
+  }
+  modalFocusState.delete(modalEl);
+
+  if (openModalStack.length === 0) {
+    document.body.style.overflow = '';
+  }
+
+  const target = st?.prevFocused;
+  if (target && typeof target.focus === 'function' && document.contains(target)) {
+    requestAnimationFrame(() => target.focus());
+  }
+}
+
 // ---------------- Keyboard Shortcuts Modal ----------------
 export function toggleShortcutsModal(force) {
   const modal = document.getElementById('shortcuts-modal');
@@ -212,7 +299,9 @@ export function toggleShortcutsModal(force) {
   modal.classList.toggle('hidden', !shouldOpen);
   if (shouldOpen) {
     const closeBtn = document.getElementById('shortcuts-close');
-    if (closeBtn) closeBtn.focus();
+    openModalA11y(modal, closeBtn);
+  } else {
+    closeModalA11y(modal);
   }
 }
 
@@ -319,6 +408,7 @@ export function initBottomSheet() {
     const offset = snapOffsetPx(SNAPS[currentSnapIndex]);
     sheet.style.setProperty('--sheet-translate', `${offset}px`);
     sheet.dataset.sheetState = SNAPS[currentSnapIndex];
+    handle.setAttribute('aria-expanded', currentSnapIndex > 0 ? 'true' : 'false');
     if (!animate) {
       requestAnimationFrame(() => sheet.classList.remove('dragging'));
     }
@@ -327,6 +417,14 @@ export function initBottomSheet() {
   let dragStartY = null;
   let dragStartOffset = 0;
   let moved = false;
+
+  handle.addEventListener('keydown', (e) => {
+    if (!isMobileLayout()) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      applySnap((currentSnapIndex + 1) % SNAPS.length, true);
+    }
+  });
 
   handle.addEventListener('pointerdown', (e) => {
     if (!isMobileLayout()) return;

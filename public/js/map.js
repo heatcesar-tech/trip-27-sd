@@ -490,7 +490,7 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
       if (pickCallback) {
         const cb = pickCallback;
         cancelPickLocation();
-        cb([Number(e.lngLat.lng.toFixed(4)), Number(e.lngLat.lat.toFixed(4))]);
+        cb({ lng: Number(e.lngLat.lng.toFixed(4)), lat: Number(e.lngLat.lat.toFixed(4)) });
       }
     });
 
@@ -560,11 +560,13 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
   function startPickLocation(onPicked) {
     pickCallback = onPicked;
     map.getCanvas().style.cursor = 'crosshair';
+    document.getElementById('map-pick-banner')?.classList.remove('hidden');
   }
 
   function cancelPickLocation() {
     pickCallback = null;
     map.getCanvas().style.cursor = '';
+    document.getElementById('map-pick-banner')?.classList.add('hidden');
   }
 
   function fitAllStops(animate = true) {
@@ -622,21 +624,46 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
   }
 
   function focusPreset(preset) {
-    if (preset === 'full') {
+    if (!preset || preset === 'full') {
       fitAllStops(true);
       return;
     }
+    const trip = store.getTrip();
     const bounds = new window.maplibregl.LngLatBounds();
     const pick = (ids) => ids.forEach(id => {
       const s = store.getStopById(id);
       if (s) bounds.extend(s.coords);
     });
-    if (preset === 'italy') pick(['milan', 'roma', 'sorrento']);
-    else if (preset === 'campania') pick(['napoles', 'pompeya', 'sorrento']);
-    else if (preset === 'iberia') pick(['oporto', 'vigo', 'madrid-start']);
+
+    if (preset === 'campania') {
+      pick(['napoles', 'pompeya', 'sorrento']);
+    } else if (preset === 'italy') {
+      pick(['milan', 'roma', 'sorrento']);
+    } else if (preset === 'iberia') {
+      pick(['oporto', 'vigo', 'madrid-start']);
+    } else if (preset.startsWith('country:')) {
+      const targetCountry = preset.slice('country:'.length).trim().toLowerCase();
+      trip.stops.forEach(s => {
+        if ((s.country || '').trim().toLowerCase() === targetCountry) {
+          bounds.extend(s.coords);
+        }
+      });
+    }
 
     if (bounds.isEmpty()) {
       fitAllStops(true);
+      return;
+    }
+
+    const ne = bounds.getNorthEast();
+    const sw = bounds.getSouthWest();
+    if (Math.abs(ne.lng - sw.lng) < 0.05 && Math.abs(ne.lat - sw.lat) < 0.05) {
+      map.flyTo({
+        center: [ne.lng, ne.lat],
+        zoom: 11.4,
+        pitch: is3D ? 48 : 0,
+        duration: prefersReducedMotion() ? 0 : 900
+      });
       return;
     }
 

@@ -36,6 +36,36 @@ export function formatCostRange(minVal, maxVal) {
   return `€${fmt(min)} – €${fmt(max)}`;
 }
 
+export function formatCurrency(eurAmount, meta = {}) {
+  const currency = meta?.currency === 'MXN' ? 'MXN' : 'EUR';
+  const rate = Number(meta?.exchangeRate) > 0 ? Number(meta.exchangeRate) : 21.5;
+  const num = Math.max(0, Number(eurAmount) || 0);
+  if (currency === 'MXN') {
+    const mxn = Math.round(num * rate);
+    return `$${mxn.toLocaleString('es-MX')} MXN`;
+  }
+  if (Number.isInteger(num) || num >= 100) {
+    return `€${Math.round(num).toLocaleString('es-MX')}`;
+  }
+  return `€${num.toFixed(2).replace(/\.00$/, '')}`;
+}
+
+export function formatCurrencyRange(eurMin, eurMax, meta = {}) {
+  const currency = meta?.currency === 'MXN' ? 'MXN' : 'EUR';
+  const rate = Number(meta?.exchangeRate) > 0 ? Number(meta.exchangeRate) : 21.5;
+  const min = Math.max(0, Number(eurMin) || 0);
+  const max = Math.max(min, Number(eurMax) || 0);
+  if (currency === 'MXN') {
+    const mMin = Math.round(min * rate);
+    const mMax = Math.round(max * rate);
+    if (mMin === mMax) return `$${mMin.toLocaleString('es-MX')} MXN`;
+    return `$${mMin.toLocaleString('es-MX')} – $${mMax.toLocaleString('es-MX')} MXN`;
+  }
+  const a = formatCurrency(min, meta);
+  const b = formatCurrency(max, meta);
+  return a === b ? a : `${a} – ${b}`;
+}
+
 export function formatMinutesLabel(totalMins) {
   const mins = Math.max(0, Math.round(Number(totalMins) || 0));
   const h = Math.floor(mins / 60);
@@ -200,8 +230,22 @@ function validateAndNormalizeTrip(raw) {
     ? raw.pois.filter(p => p && Array.isArray(p.coords) && p.coords.length === 2)
     : [];
 
+  const defaultMeta = createDefaultTripData().meta;
+  const rawMeta = raw.meta && typeof raw.meta === 'object' ? raw.meta : {};
+  const meta = {
+    title: String(rawMeta.title || defaultMeta.title).trim() || defaultMeta.title,
+    datesLabel: String(rawMeta.datesLabel || defaultMeta.datesLabel).trim() || defaultMeta.datesLabel,
+    flightsLabel: String(rawMeta.flightsLabel || defaultMeta.flightsLabel).trim() || defaultMeta.flightsLabel,
+    currency: rawMeta.currency === 'MXN' ? 'MXN' : 'EUR',
+    exchangeRate:
+      Number(rawMeta.exchangeRate) > 0 && Number.isFinite(Number(rawMeta.exchangeRate))
+        ? Math.round(Number(rawMeta.exchangeRate) * 100) / 100
+        : 21.5,
+    travelers: Math.max(1, Math.min(20, Math.round(Number(rawMeta.travelers) || 2)))
+  };
+
   return {
-    meta: raw.meta || createDefaultTripData().meta,
+    meta,
     stops,
     legs,
     days,
@@ -211,6 +255,15 @@ function validateAndNormalizeTrip(raw) {
 
 export function createTripStore({ onChange }) {
   let trip = validateAndNormalizeTrip(createDefaultTripData());
+  try {
+    const rawDraft = localStorage.getItem(TRIP_STORAGE_KEY);
+    if (rawDraft) {
+      const parsed = validateAndNormalizeTrip(JSON.parse(rawDraft));
+      if (parsed) trip = parsed;
+    }
+  } catch {
+    // Ignore invalid local draft
+  }
   const undoStack = [];
   const MAX_UNDO = 20;
 
@@ -318,6 +371,8 @@ export function createTripStore({ onChange }) {
   }
 
   function computeMetrics() {
+    const meta = trip.meta || createDefaultTripData().meta;
+    const travelers = Math.max(1, Math.min(20, Math.round(Number(meta.travelers) || 2)));
     const totalNights = trip.stops.reduce((sum, s) => sum + Math.max(0, Number(s.nights) || 0), 0);
     let trainLegs = 0;
     let flightLegs = 0;
@@ -334,19 +389,37 @@ export function createTripStore({ onChange }) {
       transportCostMax += range.max;
     });
 
-    const lodgingCost = trip.stops.reduce(
-      (sum, s) => sum + Math.max(0, Number(s.nights) || 0) * Math.max(0, Number(s.hotelPerNight) || 0),
-      0
-    );
+    const actByStop = new Map();
+    let activitiesCost = 0;
+    trip.days.forEach(d => {
+      if (!Array.isArray(d.timeline)) return;
+      const dayAct = d.timeline.reduce((s2, b) => s2 + Math.max(0, Number(b.cost) || 0), 0);
+      activitiesCost += dayAct;
+      if (d.stopId) {
+        actByStop.set(d.stopId, (actByStop.get(d.stopId) || 0) + dayAct);
+      }
+    });
 
-    const activitiesCost = trip.days.reduce(
-      (sum, d) =>
-        sum +
-        (Array.isArray(d.timeline)
-          ? d.timeline.reduce((s2, b) => s2 + Math.max(0, Number(b.cost) || 0), 0)
-          : 0),
-      0
-    );
+    const cityBreakdown = trip.stops.map(s => {
+      const n = Math.max(0, Number(s.nights) || 0);
+      const hpn = Math.max(0, Number(s.hotelPerNight) || 0);
+      const lCost = Math.round(n * hpn);
+      const aCost = Math.round(actByStop.get(s.id) || 0);
+      return {
+        stopId: s.id,
+        order: s.order,
+        name: s.name,
+        short: s.short,
+        country: s.country,
+        nights: n,
+        hotelPerNight: hpn,
+        lodgingCost: lCost,
+        activitiesCost: aCost,
+        totalCost: lCost + aCost
+      };
+    });
+
+    const lodgingCost = cityBreakdown.reduce((sum, c) => sum + c.lodgingCost, 0);
 
     const roundTMin = Math.round(transportCostMin);
     const roundTMax = Math.round(transportCostMax);
@@ -354,11 +427,22 @@ export function createTripStore({ onChange }) {
     const roundAct = Math.round(activitiesCost);
     const costMin = roundTMin + roundLodging + roundAct;
     const costMax = roundTMax + roundLodging + roundAct;
-    const transportCostLabel = formatCostRange(roundTMin, roundTMax);
-    let costBreakdownLabel = `Transp. ${transportCostLabel} · Hotel €${roundLodging}`;
-    if (roundAct > 0) costBreakdownLabel += ` · Act. €${roundAct}`;
+    const perPersonMin = Math.round(costMin / travelers);
+    const perPersonMax = Math.round(costMax / travelers);
+
+    const transportCostLabel = formatCurrencyRange(roundTMin, roundTMax, meta);
+    const lodgingCostLabel = formatCurrency(roundLodging, meta);
+    const activitiesCostLabel = formatCurrency(roundAct, meta);
+    const costLabel = formatCurrencyRange(costMin, costMax, meta);
+    const perPersonLabel = formatCurrencyRange(perPersonMin, perPersonMax, meta);
+
+    let costBreakdownLabel = `Transp. ${transportCostLabel} · Hotel ${lodgingCostLabel}`;
+    if (roundAct > 0) costBreakdownLabel += ` · Act. ${activitiesCostLabel}`;
 
     return {
+      currency: meta.currency || 'EUR',
+      exchangeRate: Number(meta.exchangeRate) || 21.5,
+      travelers,
       totalNights,
       trainLegs,
       flightLegs,
@@ -370,11 +454,17 @@ export function createTripStore({ onChange }) {
       transportCostMax: roundTMax,
       transportCostLabel,
       lodgingCost: roundLodging,
+      lodgingCostLabel,
       activitiesCost: roundAct,
+      activitiesCostLabel,
       costMin,
       costMax,
-      costLabel: formatCostRange(costMin, costMax),
-      costBreakdownLabel
+      costLabel,
+      perPersonMin,
+      perPersonMax,
+      perPersonLabel,
+      costBreakdownLabel,
+      cityBreakdown
     };
   }
 
@@ -984,6 +1074,55 @@ export function createTripStore({ onChange }) {
     return { reset: true, syncedToDb };
   }
 
+  async function updateMeta(patch = {}) {
+    pushUndo();
+    const cur = trip.meta || createDefaultTripData().meta;
+    const nextMeta = { ...cur };
+    if (patch.title !== undefined && String(patch.title).trim()) {
+      nextMeta.title = String(patch.title).trim().slice(0, 140);
+    }
+    if (patch.datesLabel !== undefined && String(patch.datesLabel).trim()) {
+      nextMeta.datesLabel = String(patch.datesLabel).trim().slice(0, 60);
+    }
+    if (patch.flightsLabel !== undefined) {
+      nextMeta.flightsLabel = String(patch.flightsLabel).trim().slice(0, 80);
+    }
+    if (patch.currency === 'EUR' || patch.currency === 'MXN') {
+      nextMeta.currency = patch.currency;
+    }
+    if (patch.exchangeRate !== undefined && Number(patch.exchangeRate) > 0 && Number.isFinite(Number(patch.exchangeRate))) {
+      nextMeta.exchangeRate = Math.round(Number(patch.exchangeRate) * 100) / 100;
+    }
+    if (patch.travelers !== undefined && Number.isFinite(Number(patch.travelers))) {
+      nextMeta.travelers = Math.max(1, Math.min(20, Math.round(Number(patch.travelers))));
+    }
+    trip.meta = nextMeta;
+    notify({ action: 'updateMeta' });
+    const syncRes = await persist(`Ajustes del viaje actualizados (${nextMeta.currency} · ${nextMeta.travelers} viaj.)`);
+    return { meta: nextMeta, ...syncRes };
+  }
+
+  async function toggleCurrency() {
+    const nextCurrency = trip.meta?.currency === 'MXN' ? 'EUR' : 'MXN';
+    return updateMeta({ currency: nextCurrency });
+  }
+
+  async function importTripJson(rawObj) {
+    const normalized = validateAndNormalizeTrip(rawObj);
+    if (!normalized) {
+      throw new Error('El archivo JSON no tiene una estructura válida (stops, legs, days).');
+    }
+    if (normalized.stops.length > 40 || normalized.legs.length > 60 || normalized.days.length > 60) {
+      throw new Error('El itinerario excede el límite permitido (máx. 40 destinos, 60 tramos/días).');
+    }
+    pushUndo();
+    trip = normalized;
+    renumber();
+    notify({ action: 'import' });
+    const syncRes = await persist(`Itinerario importado (${trip.stops.length} destinos, ${trip.days.length} días)`);
+    return { trip, ...syncRes };
+  }
+
   function exportTripJson() {
     const blob = new Blob([JSON.stringify(trip, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1003,10 +1142,15 @@ export function createTripStore({ onChange }) {
     getLegById,
     getDayById,
     computeMetrics,
+    formatMoney: (val) => formatCurrency(val, trip.meta),
+    formatMoneyRange: (min, max) => formatCurrencyRange(min, max, trip.meta),
     estimateLeg,
     computeStayGroups,
     computeRouteStrip,
     canUndo: () => undoStack.length > 0,
+    updateMeta,
+    toggleCurrency,
+    importTripJson,
     addDestination,
     updateDestination,
     moveDestination,

@@ -1,4 +1,4 @@
-import { createIconEl } from './ui.js';
+import { closeModalA11y, createIconEl, openModalA11y } from './ui.js';
 
 function normalizeText(value) {
   return String(value || '')
@@ -49,6 +49,26 @@ export function createCommandPalette({
         badge: 'Editar',
         keywords: 'diseñador editar agregar destino precio horario cronograma',
         run: () => onAction('openDesigner')
+      },
+      {
+        group: 'Acciones rápidas',
+        id: 'act-budget',
+        icon: 'dollar',
+        title: 'Ver presupuesto, viajeros y ajustes del viaje',
+        subtitle: 'Desglose por ciudad, persona y moneda',
+        badge: '€ / $',
+        keywords: 'presupuesto costo dinero viajeros ajustes titulo fechas moneda',
+        run: () => onAction('openBudget')
+      },
+      {
+        group: 'Acciones rápidas',
+        id: 'act-currency',
+        icon: 'dollar',
+        title: trip.meta?.currency === 'MXN' ? 'Cambiar moneda a Euros (€ EUR)' : 'Cambiar moneda a Pesos ($ MXN)',
+        subtitle: `Tipo de cambio actual: 1 € = $${trip.meta?.exchangeRate || 21.5} MXN`,
+        badge: trip.meta?.currency === 'MXN' ? 'EUR' : 'MXN',
+        keywords: 'moneda pesos mxn euros eur divisa tipo cambio',
+        run: () => onAction('toggleCurrency')
       },
       {
         group: 'Acciones rápidas',
@@ -132,7 +152,7 @@ export function createCommandPalette({
         id: `pal-leg-${l.id}`,
         icon: l.mode === 'flight' ? 'plane' : 'train',
         title: `Tramo ${l.index} · ${from.short} → ${to.short} (${l.date})`,
-        subtitle: `${l.modeLabel} · ${l.transitTime} · ${l.cost}`,
+        subtitle: `${l.modeLabel} · ${l.transitTime} · ${store.formatMoneyRange(l.costMin, l.costMax)}`,
         badge: l.transitTime,
         keywords: `tramo ${l.index} ${from.name} ${to.name} ${from.short} ${to.short} ${l.modeLabel} ${l.date} ${l.notes}`,
         run: () => onSelectLeg(l.id)
@@ -292,11 +312,12 @@ export function createCommandPalette({
     input.value = '';
     modal.classList.remove('hidden');
     renderResults('');
-    requestAnimationFrame(() => input.focus());
+    openModalA11y(modal, input);
   }
 
   function close() {
     modal.classList.add('hidden');
+    closeModalA11y(modal);
   }
 
   function toggle() {

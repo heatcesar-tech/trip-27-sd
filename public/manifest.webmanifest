@@ -1,0 +1,17 @@
+{
+  "name": "Circuito Europa 2027 — Diseñador de Viaje",
+  "short_name": "Europa 2027",
+  "description": "Mapa 3D interactivo, cronograma 24h, presupuesto EUR/MXN y revisión colaborativa del viaje a Europa 2027.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F7",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
