@@ -45,12 +45,33 @@ function interpolateLinePoint(coords, progress) {
 export function createMapController({ getState, store, onSelectLeg, onSelectStop, onPlaybackChange }) {
   const container = document.getElementById('route-map');
   const statusEl = document.getElementById('map-status');
+  const statusSpinner = document.getElementById('map-status-spinner');
+  const statusText = document.getElementById('map-status-text');
+  const retryBtn = document.getElementById('map-retry-btn');
   const tooltipEl = document.getElementById('map-tooltip');
 
+  if (retryBtn && !retryBtn.dataset.bound) {
+    retryBtn.dataset.bound = 'true';
+    retryBtn.addEventListener('click', () => {
+      window.location.reload();
+    });
+  }
+
+  function showMapStatusError(message) {
+    if (!statusEl) return;
+    statusEl.style.display = '';
+    if (statusSpinner) statusSpinner.classList.add('hidden');
+    if (statusText) statusText.textContent = message;
+    else statusEl.textContent = message;
+    if (retryBtn) retryBtn.classList.remove('hidden');
+  }
+
+  function hideMapStatus() {
+    if (statusEl) statusEl.style.display = 'none';
+  }
+
   if (!container || typeof window.maplibregl === 'undefined') {
-    if (statusEl) {
-      statusEl.textContent = 'No se pudo inicializar MapLibre GL. Verifica tu conexión.';
-    }
+    showMapStatusError('No se pudo inicializar MapLibre GL. Verifica tu conexión.');
     return {
       setTheme() {},
       updateRouteState() {},
@@ -328,8 +349,9 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
 
     tooltipEl.classList.remove('hidden');
     const rect = container.getBoundingClientRect();
-    const x = Math.min(rect.width - 220, Math.max(10, point.x + 12));
-    const y = Math.min(rect.height - 64, Math.max(10, point.y - 14));
+    const maxTipW = Math.min(280, Math.max(160, rect.width - 16));
+    const x = Math.max(8, Math.min(rect.width - maxTipW - 8, point.x + 12));
+    const y = Math.max(8, Math.min(rect.height - 64, point.y - 14));
     tooltipEl.style.left = `${x}px`;
     tooltipEl.style.top = `${y}px`;
   }
@@ -363,14 +385,14 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
     uniqueNodes.forEach(stop => {
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = 'map-stop-marker focus:outline-none';
+      el.className = 'map-stop-marker touch-target';
       el.setAttribute('aria-label', `${stop.order}. ${stop.name}`);
 
       const dot = document.createElement('span');
       dot.className = 'stop-dot w-3.5 h-3.5 rounded-full border-2 shadow-sm transition-colors';
 
       const lbl = document.createElement('span');
-      lbl.className = 'stop-lbl px-2 py-0.5 rounded-full text-[10.5px] font-semibold shadow-sm backdrop-blur-md border transition-colors whitespace-nowrap';
+      lbl.className = 'stop-lbl px-2 py-0.5 rounded-full text-micro font-semibold shadow-sm backdrop-blur-md border transition-colors whitespace-nowrap';
       lbl.textContent = stop.id === 'madrid-start'
         ? '1. Madrid (MAD)'
         : `${stop.order}. ${stop.name.replace(' (Tránsito)', '').replace(' (Transbordo)', '')}`;
@@ -406,7 +428,7 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
       if (!coords || coords.length === 0) return;
       const mid = coords[Math.floor(coords.length / 2)];
       const el = document.createElement('div');
-      el.className = 'map-time-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold shadow-sm backdrop-blur-md border whitespace-nowrap tabular-nums';
+      el.className = 'map-time-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold shadow-sm backdrop-blur-md border whitespace-nowrap tabular-nums';
 
       const iconEl = createIconEl(leg.mode === 'flight' ? 'plane' : 'train', 'w-2.5 h-2.5 shrink-0');
       const txtEl = document.createElement('span');
@@ -424,7 +446,7 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
 
     if (!playbackMarker) {
       const playEl = document.createElement('div');
-      playEl.className = 'hidden pointer-events-none w-7 h-7 rounded-full bg-[#007AFF] text-white shadow-lg ring-2 ring-white flex items-center justify-center';
+      playEl.className = 'hidden pointer-events-none w-7 h-7 rounded-full bg-accent-solid text-white shadow-glass-float ring-2 ring-white flex items-center justify-center';
       playbackIconWrapper = playEl;
       const initialCoords = trip.stops[0] ? trip.stops[0].coords : [3.5, 42.2];
       playbackMarker = new window.maplibregl.Marker({ element: playEl, anchor: 'center' })
@@ -443,16 +465,16 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
       const isTransitOnly = stop.nights === 0;
 
       dot.style.backgroundColor = selected
-        ? '#007AFF'
-        : (isTransitOnly ? '#34C759' : (dark ? '#F5F5F7' : '#1D1D1F'));
+        ? (dark ? '#0A66C2' : '#0062CC')
+        : (isTransitOnly ? (dark ? '#1F7A3D' : '#1A7F37') : (dark ? '#F5F5F7' : '#1D1D1F'));
       dot.style.borderColor = dark ? '#090D16' : '#FFFFFF';
 
       lbl.style.backgroundColor = selected
-        ? '#007AFF'
-        : (dark ? 'rgba(28, 28, 30, 0.84)' : 'rgba(255, 255, 255, 0.88)');
+        ? (dark ? '#0A66C2' : '#0062CC')
+        : (dark ? 'rgba(24, 24, 27, 0.86)' : 'rgba(255, 255, 255, 0.90)');
       lbl.style.color = selected ? '#FFFFFF' : (dark ? '#F5F5F7' : '#1D1D1F');
       lbl.style.borderColor = selected
-        ? '#007AFF'
+        ? (dark ? '#0A66C2' : '#0062CC')
         : (dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)');
 
       const hideMinor = (stop.id === 'pompeya' || stop.id === 'sorrento' || stop.id === 'vigo') && z < 6.4 && !selected;
@@ -472,11 +494,11 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
 
       el.style.opacity = visible && zoomVisible ? '1' : '0';
       el.style.backgroundColor = selected
-        ? '#007AFF'
-        : (dark ? 'rgba(28, 28, 30, 0.88)' : 'rgba(255, 255, 255, 0.90)');
+        ? (dark ? '#0A66C2' : '#0062CC')
+        : (dark ? 'rgba(24, 24, 27, 0.88)' : 'rgba(255, 255, 255, 0.92)');
       el.style.color = selected ? '#FFFFFF' : (dark ? '#F5F5F7' : '#1D1D1F');
       el.style.borderColor = selected
-        ? '#0A84FF'
+        ? (dark ? '#5CACFF' : '#0062CC')
         : (dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)');
     });
   }
@@ -521,7 +543,7 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
   }
 
   map.on('style.load', () => {
-    if (statusEl) statusEl.style.display = 'none';
+    hideMapStatus();
     refreshLegCoordsMap();
     ensure3DBuildings(currentStyleDark);
     addOrUpdateRouteLayers();
@@ -531,13 +553,13 @@ export function createMapController({ getState, store, onSelectLeg, onSelectStop
   });
 
   map.on('load', () => {
-    if (statusEl) statusEl.style.display = 'none';
+    hideMapStatus();
     fitAllStops(false);
   });
 
   map.on('error', () => {
     if (statusEl && statusEl.style.display !== 'none') {
-      statusEl.textContent = 'No se pudo cargar el mapa vectorial. Verifica tu conexión.';
+      showMapStatusError('No se pudo cargar el mapa vectorial. Verifica tu conexión.');
     }
   });
 

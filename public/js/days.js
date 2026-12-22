@@ -28,7 +28,7 @@ export function renderDetailPanel(state, store, onEditAction) {
   const makeEditBtn = (label, onClick) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'apple-btn inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold glass-subtle text-[#007AFF] dark:text-[#0A84FF] hover:opacity-85';
+    btn.className = 'glass-button touch-target px-2.5 py-1 rounded-full text-micro text-accent';
     btn.appendChild(createIconEl('edit', 'w-3 h-3'));
     const s = document.createElement('span');
     s.textContent = label;
@@ -46,10 +46,10 @@ export function renderDetailPanel(state, store, onEditAction) {
     const leftH = document.createElement('div');
     leftH.className = 'flex items-center gap-2 flex-wrap';
     const pill = document.createElement('span');
-    pill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
+    pill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
     pill.textContent = `Día ${day.num} · ${day.date}`;
     const city = document.createElement('span');
-    city.className = 'text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]';
+    city.className = 'text-caption font-semibold text-accent';
     city.textContent = day.city;
     leftH.appendChild(pill);
     leftH.appendChild(city);
@@ -60,19 +60,19 @@ export function renderDetailPanel(state, store, onEditAction) {
     }
 
     const body = document.createElement('div');
-    body.className = 'mt-3 space-y-2 text-xs text-[#3A3A3C] dark:text-[#D1D1D6]';
+    body.className = 'mt-3 space-y-2 text-caption text-ink-secondary';
 
     [
       ['Bloque AM', day.am],
       ['Bloque PM y Mantenimiento', day.pm]
     ].forEach(([lbl, txt]) => {
       const box = document.createElement('div');
-      box.className = 'glass-subtle rounded-xl p-2.5';
+      box.className = 'glass-card rounded-ui-md p-2.5';
       const title = document.createElement('div');
-      title.className = 'text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]';
+      title.className = 'text-micro font-semibold uppercase tracking-wider text-ink-muted';
       title.textContent = lbl;
       const p = document.createElement('p');
-      p.className = 'mt-0.5 text-[#1D1D1F] dark:text-white';
+      p.className = 'mt-0.5 text-ink-primary';
       p.textContent = txt;
       box.appendChild(title);
       box.appendChild(p);
@@ -85,7 +85,7 @@ export function renderDetailPanel(state, store, onEditAction) {
     ].forEach(([lbl, txt]) => {
       const p = document.createElement('p');
       const strong = document.createElement('strong');
-      strong.className = 'text-[#1D1D1F] dark:text-white';
+      strong.className = 'text-ink-primary';
       strong.textContent = `${lbl}: `;
       p.appendChild(strong);
       p.appendChild(document.createTextNode(txt));
@@ -102,20 +102,20 @@ export function renderDetailPanel(state, store, onEditAction) {
     if (!fromStop || !toStop) return;
 
     const badgeCls = leg.mode === 'flight'
-      ? 'bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A] border-[#FF9500]/30'
+      ? 'glass-badge glass-badge-warning'
       : (leg.mode === 'highspeed'
-        ? 'bg-[#007AFF]/15 text-[#007AFF] dark:text-[#0A84FF] border-[#007AFF]/30'
-        : 'bg-[#34C759]/15 text-[#1E7E34] dark:text-[#30D158] border-[#34C759]/30');
+        ? 'glass-badge glass-badge-accent'
+        : 'glass-badge glass-badge-success');
 
     const top = document.createElement('div');
     top.className = 'flex items-center justify-between gap-2 flex-wrap';
     const badge = document.createElement('span');
-    badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}`;
+    badge.className = badgeCls;
     badge.textContent = leg.modeLabel;
     const rightTop = document.createElement('div');
     rightTop.className = 'flex items-center gap-2';
     const date = document.createElement('span');
-    date.className = 'text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]';
+    date.className = 'text-caption font-semibold text-ink-secondary';
     date.textContent = leg.date;
     rightTop.appendChild(date);
     if (onEditAction) {
@@ -125,7 +125,7 @@ export function renderDetailPanel(state, store, onEditAction) {
     top.appendChild(rightTop);
 
     const h3 = document.createElement('h3');
-    h3.className = 'text-base font-bold text-[#1D1D1F] dark:text-white mt-2';
+    h3.className = 'text-heading font-bold text-ink-primary mt-2';
     h3.textContent = `${fromStop.name} → ${toStop.name}`;
 
     const grid = document.createElement('div');
@@ -137,17 +137,17 @@ export function renderDetailPanel(state, store, onEditAction) {
     ].forEach(([lbl, val, isCost]) => {
       const box = document.createElement('div');
       box.className = isCost
-        ? 'glass-subtle rounded-xl p-2 border-[#34C759]/25'
-        : 'glass-subtle rounded-xl p-2';
+        ? 'glass-card rounded-ui-md p-2 border-status-success/25'
+        : 'glass-card rounded-ui-md p-2';
       const l = document.createElement('div');
       l.className = isCost
-        ? 'text-[10px] text-[#1E7E34] dark:text-[#30D158] font-medium'
-        : 'text-[10px] text-[#6E6E73] dark:text-[#98989D] font-medium';
+        ? 'text-micro text-status-success font-medium'
+        : 'text-micro text-ink-muted font-medium';
       l.textContent = lbl;
       const v = document.createElement('div');
       v.className = isCost
-        ? 'text-xs sm:text-sm font-bold tabular-nums text-[#1E7E34] dark:text-[#30D158]'
-        : 'text-xs sm:text-sm font-bold tabular-nums text-[#1D1D1F] dark:text-white';
+        ? 'text-caption sm:text-body font-bold tabular-nums text-status-success'
+        : 'text-caption sm:text-body font-bold tabular-nums text-ink-primary';
       v.textContent = val;
       box.appendChild(l);
       box.appendChild(v);
@@ -155,13 +155,13 @@ export function renderDetailPanel(state, store, onEditAction) {
     });
 
     const notes = document.createElement('p');
-    notes.className = 'text-xs text-[#6E6E73] dark:text-[#D1D1D6] mt-3 leading-relaxed';
+    notes.className = 'text-caption text-ink-secondary mt-3 leading-relaxed';
     notes.textContent = leg.notes;
 
     const dest = document.createElement('div');
-    dest.className = 'mt-3 pt-3 border-t border-black/5 dark:border-white/10 space-y-1 text-xs text-[#3A3A3C] dark:text-[#D1D1D6]';
+    dest.className = 'mt-3 pt-3 border-t border-black/5 dark:border-white/10 space-y-1 text-caption text-ink-secondary';
     const destTitle = document.createElement('div');
-    destTitle.className = 'text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]';
+    destTitle.className = 'text-micro font-semibold uppercase tracking-wider text-ink-muted';
     destTitle.textContent = `En destino (${toStop.name})`;
     dest.appendChild(destTitle);
 
@@ -172,7 +172,7 @@ export function renderDetailPanel(state, store, onEditAction) {
     ].forEach(([lbl, val]) => {
       const p = document.createElement('p');
       const s = document.createElement('strong');
-      s.className = 'text-[#1D1D1F] dark:text-white';
+      s.className = 'text-ink-primary';
       s.textContent = `${lbl}: `;
       p.appendChild(s);
       p.appendChild(document.createTextNode(val));
@@ -191,12 +191,12 @@ export function renderDetailPanel(state, store, onEditAction) {
     const top = document.createElement('div');
     top.className = 'flex items-center justify-between gap-2 flex-wrap';
     const badge = document.createElement('span');
-    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
+    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]';
     badge.textContent = `Parada #${stop.order} · ${stop.country}`;
     const rightTop = document.createElement('div');
     rightTop.className = 'flex items-center gap-2';
     const dates = document.createElement('span');
-    dates.className = 'text-xs font-semibold text-[#6E6E73] dark:text-[#98989D]';
+    dates.className = 'text-caption font-semibold text-ink-secondary';
     dates.textContent = `${stop.dates} (${stop.nights} noches)`;
     rightTop.appendChild(dates);
     if (onEditAction) {
@@ -206,11 +206,11 @@ export function renderDetailPanel(state, store, onEditAction) {
     top.appendChild(rightTop);
 
     const h3 = document.createElement('h3');
-    h3.className = 'text-base font-bold text-[#1D1D1F] dark:text-white mt-2';
+    h3.className = 'text-heading font-bold text-ink-primary mt-2';
     h3.textContent = stop.name;
 
     const body = document.createElement('div');
-    body.className = 'mt-3 space-y-1.5 text-xs text-[#3A3A3C] dark:text-[#D1D1D6]';
+    body.className = 'mt-3 space-y-1.5 text-caption text-ink-secondary';
     const stopFields = [
       ['Historia y Arquitectura', stop.focus],
       ['Café de especialidad', stop.coffee],
@@ -227,7 +227,7 @@ export function renderDetailPanel(state, store, onEditAction) {
     stopFields.forEach(([lbl, val]) => {
       const p = document.createElement('p');
       const s = document.createElement('strong');
-      s.className = 'text-[#1D1D1F] dark:text-white';
+      s.className = 'text-ink-primary';
       s.textContent = `${lbl}: `;
       p.appendChild(s);
       p.appendChild(document.createTextNode(val));
@@ -250,15 +250,15 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
   const filtered = trip.legs.filter(l => modeMatchesFilter(l.mode, state.filter));
   if (filtered.length === 0) {
     const emptyBox = document.createElement('div');
-    emptyBox.className = 'glass-subtle rounded-2xl p-6 text-center space-y-2.5 m-1';
+    emptyBox.className = 'glass-empty-state m-1';
     const msg = document.createElement('p');
-    msg.className = 'text-xs font-medium text-[#6E6E73] dark:text-[#98989D]';
+    msg.className = 'text-caption font-medium text-ink-secondary';
     msg.textContent = 'No hay tramos para el filtro actual.';
     emptyBox.appendChild(msg);
     if (onResetFilter) {
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
-      resetBtn.className = 'apple-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
+      resetBtn.className = 'glass-button-primary touch-target rounded-full px-3.5 py-1.5';
       resetBtn.textContent = 'Ver todos los tramos';
       resetBtn.addEventListener('click', onResetFilter);
       emptyBox.appendChild(resetBtn);
@@ -274,23 +274,23 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
 
     const isActive = state.selectedLegId === leg.id && !state.selectedDayId;
     const dotColor = leg.mode === 'flight'
-      ? 'bg-[#FF9500]'
-      : (leg.mode === 'highspeed' ? 'bg-[#007AFF]' : 'bg-[#34C759]');
+      ? 'bg-status-warning-solid'
+      : (leg.mode === 'highspeed' ? 'bg-accent-solid' : 'bg-status-success-solid');
     const openCount = getOpenCommentCount('leg', leg.id);
 
     const rowWrap = document.createElement('div');
-    rowWrap.className = `leg-row w-full rounded-xl transition flex items-center gap-1 ${
+    rowWrap.className = `leg-row w-full rounded-ui-md transition flex items-center gap-1 ${
       onEditLeg ? 'pr-1' : ''
     } ${
       isActive
-        ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-sm'
-        : 'hover:bg-white/60 dark:hover:bg-white/5 text-[#1D1D1F] dark:text-[#F5F5F7]'
+        ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-glass-card'
+        : 'hover:bg-black/[0.04] dark:hover:bg-white/5 text-ink-primary'
     }`;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.legId = leg.id;
-    btn.className = 'leg-item apple-btn flex-1 min-w-0 text-left px-3 py-2.5 rounded-xl flex items-start justify-between gap-2';
+    btn.className = 'leg-item apple-btn flex-1 min-w-0 text-left px-3 py-2.5 rounded-ui-md flex items-start justify-between gap-2';
 
     const left = document.createElement('div');
     left.className = 'min-w-0';
@@ -302,11 +302,11 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
     dot.className = `w-2 h-2 rounded-full shrink-0 ${dotColor}`;
 
     const title = document.createElement('span');
-    title.className = 'text-xs font-bold truncate';
+    title.className = 'text-caption font-bold truncate';
     title.textContent = `${leg.index}. ${fromStop.short} → ${toStop.short}`;
 
     const dateEl = document.createElement('span');
-    dateEl.className = `text-[11px] ${isActive ? 'text-white/75 dark:text-black/60' : 'text-[#6E6E73] dark:text-[#98989D]'}`;
+    dateEl.className = `text-micro ${isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'}`;
     dateEl.textContent = leg.date;
 
     top.appendChild(dot);
@@ -315,9 +315,9 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
 
     if (openCount > 0) {
       const badge = document.createElement('span');
-      badge.className = `inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-        isActive ? 'bg-[#007AFF] text-white' : 'bg-[#007AFF]/15 text-[#007AFF] dark:text-[#0A84FF]'
-      }`;
+      badge.className = isActive
+        ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-accent-solid text-white'
+        : 'glass-badge glass-badge-accent px-1.5 py-0.5 font-bold';
       badge.appendChild(createIconEl('comment', 'w-2.5 h-2.5'));
       const countText = document.createElement('span');
       countText.textContent = String(openCount);
@@ -326,8 +326,8 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
     }
 
     const modeEl = document.createElement('div');
-    modeEl.className = `text-[11px] mt-0.5 truncate ${
-      isActive ? 'text-white/75 dark:text-black/65' : 'text-[#6E6E73] dark:text-[#98989D]'
+    modeEl.className = `text-micro mt-0.5 truncate ${
+      isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'
     }`;
     modeEl.textContent = leg.modeLabel;
 
@@ -338,12 +338,12 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
     stats.className = 'text-right shrink-0';
 
     const timeEl = document.createElement('div');
-    timeEl.className = 'text-xs font-bold tabular-nums';
+    timeEl.className = 'text-caption font-bold tabular-nums';
     timeEl.textContent = leg.transitTime;
 
     const costEl = document.createElement('div');
-    costEl.className = `text-[10px] font-semibold tabular-nums ${
-      isActive ? 'text-[#30D158] dark:text-[#1E7E34]' : 'text-[#1E7E34] dark:text-[#30D158]'
+    costEl.className = `text-micro font-semibold tabular-nums ${
+      isActive ? 'text-[#4ADE80] dark:text-[#1A7F37]' : 'text-status-success'
     }`;
     costEl.textContent = store.formatMoneyRange(leg.costMin, leg.costMax);
 
@@ -362,7 +362,7 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
       editBtn.className = `leg-edit-btn apple-btn touch-target w-7 h-7 rounded-full shrink-0 flex items-center justify-center transition ${
         isActive
           ? 'hover:bg-white/20 dark:hover:bg-black/15 text-white dark:text-[#1D1D1F]'
-          : 'hover:bg-black/10 dark:hover:bg-white/10 text-[#6E6E73] dark:text-[#98989D]'
+          : 'hover:bg-black/10 dark:hover:bg-white/10 text-ink-secondary'
       }`;
       editBtn.appendChild(createIconEl('edit', 'w-3 h-3'));
       editBtn.addEventListener('click', (e) => {
@@ -385,13 +385,13 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   inner.className = 'accordion-inner';
 
   const wrapper = document.createElement('div');
-  wrapper.className = 'glass-panel mx-1.5 mt-1 mb-2 rounded-2xl p-2.5 space-y-2 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.20)] dark:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.75)] ring-1 ring-[#007AFF]/20';
+  wrapper.className = 'glass-card mx-1 mt-1 mb-2 rounded-ui-lg p-2.5 space-y-2 ring-1 ring-accent/20';
 
   const topHeader = document.createElement('div');
   topHeader.className = 'flex items-start justify-between gap-2';
 
   const infoBox = document.createElement('div');
-  infoBox.className = 'space-y-1 text-[10px] leading-snug text-[#3A3A3C] dark:text-[#D1D1D6] min-w-0';
+  infoBox.className = 'space-y-1 text-micro leading-snug text-ink-secondary min-w-0';
 
   [
     ['Traslado', day.transit],
@@ -399,7 +399,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   ].forEach(([label, val]) => {
     const row = document.createElement('div');
     const strong = document.createElement('strong');
-    strong.className = 'text-[#1D1D1F] dark:text-white';
+    strong.className = 'text-ink-primary';
     strong.textContent = `${label}: `;
     const span = document.createElement('span');
     span.textContent = val;
@@ -412,8 +412,8 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   if (onEditSchedule) {
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
-    editBtn.className = 'apple-btn shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold glass-subtle text-[#007AFF] dark:text-[#0A84FF]';
-    editBtn.appendChild(createIconEl('edit', 'w-2.5 h-2.5'));
+    editBtn.className = 'glass-button touch-target shrink-0 px-2.5 py-1 rounded-full text-micro text-accent';
+    editBtn.appendChild(createIconEl('edit', 'w-3 h-3'));
     const txt = document.createElement('span');
     txt.textContent = 'Editar';
     editBtn.appendChild(txt);
@@ -449,7 +449,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   barWrap.appendChild(barEl);
 
   const ticks = document.createElement('div');
-  ticks.className = 'flex justify-between text-[8.5px] font-medium tabular-nums text-[#6E6E73] dark:text-[#98989D]';
+  ticks.className = 'flex justify-between text-micro font-medium tabular-nums text-ink-muted';
   ['00:00', '06:00', '12:00', '18:00', '24:00'].forEach(t => {
     const s = document.createElement('span');
     s.textContent = t;
@@ -462,7 +462,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   Object.entries(SCHED_CATEGORIES).forEach(([catKey, meta]) => {
     if (totals[catKey] <= 0) return;
     const pill = document.createElement('span');
-    pill.className = `inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold border ${meta.badge}`;
+    pill.className = `inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-micro font-semibold border ${meta.badge}`;
     pill.appendChild(createIconEl(meta.icon, 'w-2.5 h-2.5'));
     const txt = document.createElement('span');
     txt.textContent = `${meta.label} ${formatDuration(totals[catKey])}`;
@@ -487,10 +487,10 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.className = `apple-btn px-2 py-0.5 rounded-full text-[9.5px] transition ${
+    btn.className = `apple-btn touch-target px-2 py-0.5 rounded-full text-micro transition ${
       active
-        ? 'font-semibold text-[#1D1D1F] dark:text-white'
-        : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+        ? 'font-semibold text-ink-primary'
+        : 'font-medium text-ink-secondary'
     }`;
     btn.textContent = label;
     btn.addEventListener('click', (e) => {
@@ -512,7 +512,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     const dur = Math.max(0, parseMinutes(block.end) - parseMinutes(block.start));
 
     const row = document.createElement('div');
-    row.className = 'rounded-xl bg-white/75 dark:bg-black/35 border border-black/5 dark:border-white/10 px-2.5 py-1.5 flex items-start justify-between gap-2';
+    row.className = 'rounded-ui-md bg-black/[0.025] dark:bg-white/[0.04] border border-black/5 dark:border-white/10 px-2.5 py-1.5 flex items-start justify-between gap-2';
 
     const left = document.createElement('div');
     left.className = 'min-w-0';
@@ -521,11 +521,11 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     top.className = 'flex items-center gap-1.5 flex-wrap';
 
     const timeEl = document.createElement('span');
-    timeEl.className = 'text-[10px] font-semibold tabular-nums text-[#1D1D1F] dark:text-white';
+    timeEl.className = 'text-micro font-semibold tabular-nums text-ink-primary';
     timeEl.textContent = `${block.start}–${block.end}`;
 
     const badge = document.createElement('span');
-    badge.className = `inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-semibold border ${catMeta.badge}`;
+    badge.className = `inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-semibold border ${catMeta.badge}`;
     badge.appendChild(createIconEl(catMeta.icon, 'w-2.5 h-2.5'));
     const bTxt = document.createElement('span');
     bTxt.textContent = catMeta.label;
@@ -535,17 +535,17 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     top.appendChild(badge);
     if (Number(block.cost) > 0) {
       const costBadge = document.createElement('span');
-      costBadge.className = 'inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-semibold bg-[#34C759]/12 text-[#1E7E34] dark:text-[#30D158] border border-[#34C759]/25 tabular-nums';
+      costBadge.className = 'glass-badge glass-badge-success px-1.5 py-0.5 tabular-nums';
       costBadge.textContent = store.formatMoney(Number(block.cost));
       top.appendChild(costBadge);
     }
 
     const title = document.createElement('div');
-    title.className = 'text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5 leading-tight';
+    title.className = 'text-caption font-semibold text-ink-primary mt-0.5 leading-tight';
     title.textContent = block.title;
 
     const detail = document.createElement('div');
-    detail.className = 'text-[9.5px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 leading-snug';
+    detail.className = 'text-micro text-ink-secondary mt-0.5 leading-snug';
     detail.textContent = block.detail;
 
     left.appendChild(top);
@@ -553,7 +553,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     left.appendChild(detail);
 
     const durEl = document.createElement('span');
-    durEl.className = 'shrink-0 text-[9.5px] font-semibold tabular-nums text-[#6E6E73] dark:text-[#98989D]';
+    durEl.className = 'shrink-0 text-micro font-semibold tabular-nums text-ink-muted';
     durEl.textContent = formatDuration(dur);
 
     row.appendChild(left);
@@ -597,10 +597,10 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       btn.type = 'button';
       btn.dataset.dayId = day.id;
       btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-      btn.className = `day-item apple-btn w-full text-left px-3 py-2.5 rounded-xl transition ${
+      btn.className = `day-item apple-btn touch-target w-full text-left px-3 py-2.5 rounded-ui-md transition ${
         isActive
-          ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-sm'
-          : 'hover:bg-white/60 dark:hover:bg-white/5 text-[#1D1D1F] dark:text-[#F5F5F7]'
+          ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-glass-card'
+          : 'hover:bg-black/[0.04] dark:hover:bg-white/5 text-ink-primary'
       }`;
 
       const top = document.createElement('div');
@@ -610,15 +610,15 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       leftTop.className = 'flex items-center gap-1.5 min-w-0';
 
       const dayTitle = document.createElement('span');
-      dayTitle.className = 'text-xs font-bold';
+      dayTitle.className = 'text-caption font-bold shrink-0';
       dayTitle.textContent = `Día ${day.num} · ${day.date}`;
       leftTop.appendChild(dayTitle);
 
       if (openCount > 0) {
         const cBadge = document.createElement('span');
-        cBadge.className = `inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-          isActive ? 'bg-[#007AFF] text-white' : 'bg-[#007AFF]/15 text-[#007AFF] dark:text-[#0A84FF]'
-        }`;
+        cBadge.className = isActive
+          ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-accent-solid text-white'
+          : 'glass-badge glass-badge-accent px-1.5 py-0.5 font-bold';
         cBadge.appendChild(createIconEl('comment', 'w-2.5 h-2.5'));
         const cnt = document.createElement('span');
         cnt.textContent = String(openCount);
@@ -627,15 +627,16 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       }
 
       const rightTop = document.createElement('div');
-      rightTop.className = 'flex items-center gap-1 shrink-0';
+      rightTop.className = 'flex items-center gap-1 min-w-0 shrink';
 
       const citySpan = document.createElement('span');
-      citySpan.className = `text-[11px] font-semibold truncate max-w-[115px] ${
-        isActive ? 'text-[#64D2FF] dark:text-[#007AFF]' : 'text-[#007AFF] dark:text-[#0A84FF]'
+      citySpan.className = `text-micro font-semibold truncate max-w-[160px] ${
+        isActive ? 'text-[#7CC0FF] dark:text-[#0062CC]' : 'text-accent'
       }`;
+      citySpan.title = day.city;
       citySpan.textContent = day.city;
 
-      const chev = createIconEl('chevronDown', `w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`);
+      const chev = createIconEl('chevronDown', `w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`);
 
       rightTop.appendChild(citySpan);
       rightTop.appendChild(chev);
@@ -644,8 +645,8 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       top.appendChild(rightTop);
 
       const amEl = document.createElement('div');
-      amEl.className = `text-[11px] mt-1 line-clamp-1 ${
-        isActive ? 'text-white/75 dark:text-black/70' : 'text-[#6E6E73] dark:text-[#98989D]'
+      amEl.className = `text-micro mt-1 line-clamp-1 ${
+        isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'
       }`;
       amEl.textContent = day.am;
 
@@ -667,9 +668,9 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
     stayBar.title = group.nights > 0
       ? `${group.label} (${group.nights} ${group.nights === 1 ? 'noche' : 'noches'}) — clic para enfocar`
       : `${group.label} — clic para enfocar`;
-    stayBar.className = 'apple-btn w-7 shrink-0 rounded-xl flex flex-col items-center justify-center gap-1 py-1.5 glass-subtle hover:opacity-90 transition';
-    stayBar.style.borderColor = `${group.color}40`;
-    stayBar.style.background = state.darkMode ? `${group.color}18` : `${group.color}12`;
+    stayBar.className = 'apple-btn touch-target w-8 shrink-0 rounded-ui-md flex flex-col items-center justify-center gap-1 py-1.5 glass-card hover:opacity-90 transition';
+    stayBar.style.borderColor = `${group.color}55`;
+    stayBar.style.background = state.darkMode ? `${group.color}22` : `${group.color}14`;
     stayBar.addEventListener('click', (e) => {
       e.stopPropagation();
       handlers.onSelectStop(group.stopId);
@@ -680,8 +681,7 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
     rail.style.backgroundColor = group.color;
 
     const labelEl = document.createElement('span');
-    labelEl.className = 'text-[9px] font-bold tracking-tight tabular-nums select-none';
-    labelEl.style.color = group.color;
+    labelEl.className = 'text-micro font-bold tracking-tight tabular-nums select-none text-ink-primary';
     labelEl.style.writingMode = 'vertical-rl';
     labelEl.style.transform = 'rotate(180deg)';
     labelEl.textContent = group.label;
@@ -717,17 +717,17 @@ export function renderRouteStrip(state, store) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.stopId = item.id;
-    btn.className = `strip-stop apple-btn px-2.5 py-1 rounded-full font-medium transition ${
+    btn.className = `strip-stop touch-target rounded-full text-caption font-medium transition ${
       active
-        ? 'bg-[#007AFF] text-white shadow-sm'
-        : 'glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7]'
+        ? 'glass-button-primary rounded-full px-2.5 py-1'
+        : 'glass-button rounded-full px-2.5 py-1'
     }`;
     btn.textContent = item.label;
     strip.appendChild(btn);
 
     if (item.arrow) {
       const iconSpan = document.createElement('span');
-      iconSpan.className = 'inline-flex items-center text-[#8E8E93] mx-0.5';
+      iconSpan.className = 'inline-flex items-center text-ink-muted mx-0.5';
       iconSpan.appendChild(createIconEl(item.arrow, 'w-3 h-3'));
       strip.appendChild(iconSpan);
     }

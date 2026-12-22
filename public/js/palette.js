@@ -212,7 +212,7 @@ export function createCommandPalette({
 
     if (flatItems.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'py-10 text-center text-xs text-[#6E6E73] dark:text-[#98989D]';
+      empty.className = 'glass-empty-state my-2 mx-1 py-10';
       empty.textContent = `Sin resultados para "${queryText.trim()}". Prueba "Roma", "Pompeya", "Día 12", "Vuelo" o "3D".`;
       resultsEl.appendChild(empty);
       return;
@@ -229,14 +229,14 @@ export function createCommandPalette({
       section.className = 'mb-2 last:mb-0';
 
       const header = document.createElement('div');
-      header.className = 'px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8E8E93]';
+      header.className = 'px-3 py-1 text-micro font-semibold uppercase tracking-wider text-ink-muted';
       header.textContent = groupName;
       section.appendChild(header);
 
       entries.forEach(({ item, idx }) => {
         const row = document.createElement('button');
         row.type = 'button';
-        row.className = 'palette-row w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-3 transition-colors';
+        row.className = 'palette-row touch-target w-full text-left px-3 py-2 rounded-ui-md flex items-center justify-between gap-3 transition-colors';
         row.dataset.index = String(idx);
         row.setAttribute('data-highlighted', idx === highlightedIndex ? 'true' : 'false');
 
@@ -244,18 +244,18 @@ export function createCommandPalette({
         left.className = 'flex items-center gap-2.5 min-w-0';
 
         const iconBox = document.createElement('span');
-        iconBox.className = 'w-7 h-7 rounded-xl glass-subtle flex items-center justify-center shrink-0 text-[#007AFF] dark:text-[#0A84FF]';
+        iconBox.className = 'w-7 h-7 rounded-ui-md glass-card flex items-center justify-center shrink-0 text-accent';
         iconBox.appendChild(createIconEl(item.icon, 'w-3.5 h-3.5'));
 
         const textWrap = document.createElement('div');
         textWrap.className = 'min-w-0';
 
         const titleEl = document.createElement('div');
-        titleEl.className = 'text-xs font-semibold truncate text-[#1D1D1F] dark:text-white';
+        titleEl.className = 'text-caption font-semibold truncate text-ink-primary';
         titleEl.textContent = item.title;
 
         const subEl = document.createElement('div');
-        subEl.className = 'text-[11px] truncate text-[#6E6E73] dark:text-[#98989D]';
+        subEl.className = 'text-micro truncate text-ink-secondary';
         subEl.textContent = item.subtitle;
 
         textWrap.appendChild(titleEl);
@@ -264,7 +264,7 @@ export function createCommandPalette({
         left.appendChild(textWrap);
 
         const badge = document.createElement('span');
-        badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold glass-subtle text-[#6E6E73] dark:text-[#D1D1D6] tabular-nums';
+        badge.className = 'glass-badge glass-badge-neutral shrink-0 tabular-nums';
         badge.textContent = item.badge;
 
         row.appendChild(left);

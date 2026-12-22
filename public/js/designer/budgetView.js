@@ -13,13 +13,13 @@ export function renderBudgetBar(budgetBarEl, store) {
   const m = store.computeMetrics();
 
   const left = document.createElement('div');
-  left.className = 'flex flex-wrap items-center gap-2 text-[#3A3A3C] dark:text-[#D1D1D6]';
+  left.className = 'flex flex-wrap items-center gap-2 text-ink-secondary';
 
   const pill = (label, val, colorCls) => {
     const span = document.createElement('span');
-    span.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full glass-subtle tabular-nums';
+    span.className = 'glass-badge glass-badge-neutral tabular-nums';
     const l = document.createElement('span');
-    l.className = 'text-[#6E6E73] dark:text-[#98989D]';
+    l.className = 'text-ink-muted font-medium';
     l.textContent = `${label}:`;
     const v = document.createElement('strong');
     v.className = colorCls;
@@ -29,18 +29,18 @@ export function renderBudgetBar(budgetBarEl, store) {
     return span;
   };
 
-  left.appendChild(pill('Transporte', m.transportCostLabel, 'text-[#007AFF] dark:text-[#0A84FF]'));
-  left.appendChild(pill(`Hospedaje (${m.totalNights}n)`, m.lodgingCostLabel, 'text-[#5856D6] dark:text-[#A5A4F3]'));
-  left.appendChild(pill('Actividades', m.activitiesCostLabel, 'text-[#AF52DE] dark:text-[#BF5AF2]'));
-  left.appendChild(pill(`÷ ${m.travelers}`, m.perPersonLabel, 'text-[#007AFF] dark:text-[#0A84FF]'));
+  left.appendChild(pill('Transporte', m.transportCostLabel, 'text-accent'));
+  left.appendChild(pill(`Hospedaje (${m.totalNights}n)`, m.lodgingCostLabel, 'text-status-indigo'));
+  left.appendChild(pill('Actividades', m.activitiesCostLabel, 'text-status-teal'));
+  left.appendChild(pill(`÷ ${m.travelers}`, m.perPersonLabel, 'text-accent'));
 
   const right = document.createElement('div');
-  right.className = 'inline-flex items-center gap-1.5 font-semibold tabular-nums text-[#1D1D1F] dark:text-white';
+  right.className = 'inline-flex items-center gap-1.5 font-semibold tabular-nums text-ink-primary';
   const totLbl = document.createElement('span');
-  totLbl.className = 'text-[#6E6E73] dark:text-[#98989D] font-medium';
+  totLbl.className = 'text-ink-muted font-medium';
   totLbl.textContent = `Total (${m.currency}):`;
   const totVal = document.createElement('span');
-  totVal.className = 'px-2.5 py-0.5 rounded-full bg-[#34C759]/15 text-[#1E7E34] dark:text-[#30D158] font-bold';
+  totVal.className = 'glass-badge glass-badge-success font-bold';
   totVal.textContent = m.costLabel;
   right.appendChild(totLbl);
   right.appendChild(totVal);
@@ -60,10 +60,10 @@ export function renderBudgetTab(ctx) {
 
   // Left column: Trip metadata & currency/travelers settings
   const leftCol = document.createElement('div');
-  leftCol.className = 'lg:col-span-5 glass-subtle rounded-2xl p-4 space-y-3 self-start';
+  leftCol.className = 'lg:col-span-5 glass-card p-4 space-y-3 self-start';
 
   const leftTitle = document.createElement('div');
-  leftTitle.className = 'text-sm font-semibold text-[#1D1D1F] dark:text-white';
+  leftTitle.className = 'text-body font-semibold text-ink-primary';
   leftTitle.textContent = 'Ajustes del viaje y moneda';
   leftCol.appendChild(leftTitle);
 
@@ -139,15 +139,15 @@ export function renderBudgetTab(ctx) {
 
   // Right column: Visual budget breakdown & per-city table
   const rightCol = document.createElement('div');
-  rightCol.className = 'lg:col-span-7 glass-subtle rounded-2xl p-4 space-y-3';
+  rightCol.className = 'lg:col-span-7 glass-card p-4 space-y-3';
 
   const rHdr = document.createElement('div');
   rHdr.className = 'flex flex-wrap items-center justify-between gap-2';
   const rTitle = document.createElement('div');
-  rTitle.className = 'text-sm font-semibold text-[#1D1D1F] dark:text-white';
+  rTitle.className = 'text-body font-semibold text-ink-primary';
   rTitle.textContent = `Resumen de presupuesto (${m.currency})`;
   const rSub = document.createElement('span');
-  rSub.className = 'text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] tabular-nums';
+  rSub.className = 'text-micro font-semibold text-ink-muted tabular-nums';
   rSub.textContent = m.currency === 'MXN' ? `TC: 1 € = $${m.exchangeRate} MXN` : `${m.travelers} viajeros`;
   rHdr.appendChild(rTitle);
   rHdr.appendChild(rSub);
@@ -157,26 +157,26 @@ export function renderBudgetTab(ctx) {
   kpiGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
   const makeSummaryCard = (lbl, val, accentCls, subText = '') => {
     const card = document.createElement('div');
-    card.className = 'p-3 rounded-xl bg-white/55 dark:bg-white/5 border border-black/5 dark:border-white/10';
+    card.className = 'p-3 rounded-ui-md bg-black/[0.025] dark:bg-white/[0.04] border border-black/5 dark:border-white/10';
     const l = document.createElement('div');
-    l.className = 'text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]';
+    l.className = 'text-micro font-semibold uppercase tracking-wider text-ink-muted';
     l.textContent = lbl;
     const v = document.createElement('div');
-    v.className = `text-base font-bold tabular-nums mt-0.5 ${accentCls}`;
+    v.className = `text-heading font-bold tabular-nums mt-0.5 ${accentCls}`;
     v.textContent = val;
     card.appendChild(l);
     card.appendChild(v);
     if (subText) {
       const s = document.createElement('div');
-      s.className = 'text-[10.5px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 tabular-nums';
+      s.className = 'text-micro text-ink-secondary mt-0.5 tabular-nums';
       s.textContent = subText;
       card.appendChild(s);
     }
     return card;
   };
 
-  kpiGrid.appendChild(makeSummaryCard('Total viaje', m.costLabel, 'text-[#1E7E34] dark:text-[#30D158]', m.costBreakdownLabel));
-  kpiGrid.appendChild(makeSummaryCard(`Por persona (÷ ${m.travelers})`, m.perPersonLabel, 'text-[#007AFF] dark:text-[#0A84FF]', `${m.totalNights} noches · ${m.totalLegs} tramos`));
+  kpiGrid.appendChild(makeSummaryCard('Total viaje', m.costLabel, 'text-status-success', m.costBreakdownLabel));
+  kpiGrid.appendChild(makeSummaryCard(`Por persona (÷ ${m.travelers})`, m.perPersonLabel, 'text-accent', `${m.totalNights} noches · ${m.totalLegs} tramos`));
   rightCol.appendChild(kpiGrid);
 
   // Proportional category bar
@@ -191,9 +191,9 @@ export function renderBudgetTab(ctx) {
   const catBar = document.createElement('div');
   catBar.className = 'w-full h-2.5 rounded-full overflow-hidden flex bg-black/5 dark:bg-white/10';
   [
-    ['bg-[#007AFF]', pTransp, `Transporte ${pTransp}%`],
-    ['bg-[#5856D6]', pLodging, `Hospedaje ${pLodging}%`],
-    ['bg-[#AF52DE]', pAct, `Actividades ${pAct}%`]
+    ['bg-accent-solid', pTransp, `Transporte ${pTransp}%`],
+    ['bg-status-indigo', pLodging, `Hospedaje ${pLodging}%`],
+    ['bg-status-teal', pAct, `Actividades ${pAct}%`]
   ].forEach(([cls, pct, tip]) => {
     if (pct <= 0) return;
     const seg = document.createElement('div');
@@ -203,11 +203,11 @@ export function renderBudgetTab(ctx) {
     catBar.appendChild(seg);
   });
   const catLegend = document.createElement('div');
-  catLegend.className = 'flex flex-wrap gap-2 text-[11px] tabular-nums text-[#3A3A3C] dark:text-[#D1D1D6]';
+  catLegend.className = 'flex flex-wrap gap-2 text-micro tabular-nums text-ink-secondary';
   [
-    [`Transporte (${pTransp}%)`, m.transportCostLabel, 'bg-[#007AFF]'],
-    [`Hospedaje (${pLodging}%)`, m.lodgingCostLabel, 'bg-[#5856D6]'],
-    [`Actividades (${pAct}%)`, m.activitiesCostLabel, 'bg-[#AF52DE]']
+    [`Transporte (${pTransp}%)`, m.transportCostLabel, 'bg-accent-solid'],
+    [`Hospedaje (${pLodging}%)`, m.lodgingCostLabel, 'bg-status-indigo'],
+    [`Actividades (${pAct}%)`, m.activitiesCostLabel, 'bg-status-teal']
   ].forEach(([lbl, val, dotCls]) => {
     const item = document.createElement('span');
     item.className = 'inline-flex items-center gap-1';
@@ -225,7 +225,7 @@ export function renderBudgetTab(ctx) {
 
   // City breakdown list
   const cityHdr = document.createElement('div');
-  cityHdr.className = 'text-[10.5px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D] pt-1';
+  cityHdr.className = 'text-micro font-semibold uppercase tracking-wider text-ink-muted pt-1';
   cityHdr.textContent = 'Desglose por ciudad (Hospedaje + Extras)';
   rightCol.appendChild(cityHdr);
 
@@ -233,14 +233,14 @@ export function renderBudgetTab(ctx) {
   cityList.className = 'space-y-1.5 max-h-[32vh] overflow-y-auto custom-scroll pr-1';
   m.cityBreakdown.forEach(c => {
     const row = document.createElement('div');
-    row.className = 'px-3 py-2 rounded-xl bg-white/55 dark:bg-white/5 border border-black/5 dark:border-white/10 flex items-center justify-between gap-2 text-xs';
+    row.className = 'px-3 py-2 rounded-ui-md bg-black/[0.025] dark:bg-white/[0.04] border border-black/5 dark:border-white/10 flex items-center justify-between gap-2 text-caption';
     const l = document.createElement('div');
     l.className = 'min-w-0';
     const name = document.createElement('div');
-    name.className = 'font-semibold text-[#1D1D1F] dark:text-white truncate';
+    name.className = 'font-semibold text-ink-primary truncate';
     name.textContent = `#${c.order} ${c.name}`;
     const det = document.createElement('div');
-    det.className = 'text-[10.5px] text-[#6E6E73] dark:text-[#98989D] tabular-nums';
+    det.className = 'text-micro text-ink-secondary tabular-nums';
     det.textContent = c.nights > 0
       ? `${c.nights}n × ${store.formatMoney(c.hotelPerNight)}${c.activitiesCost > 0 ? ` + Act. ${store.formatMoney(c.activitiesCost)}` : ''}`
       : (c.activitiesCost > 0 ? `Escala · Act. ${store.formatMoney(c.activitiesCost)}` : 'Escala / sin pernocta');
@@ -248,7 +248,7 @@ export function renderBudgetTab(ctx) {
     l.appendChild(det);
 
     const rVal = document.createElement('div');
-    rVal.className = 'font-bold tabular-nums text-[#1D1D1F] dark:text-white shrink-0';
+    rVal.className = 'font-bold tabular-nums text-ink-primary shrink-0';
     rVal.textContent = store.formatMoney(c.totalCost);
 
     row.appendChild(l);

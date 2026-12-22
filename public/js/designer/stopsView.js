@@ -32,7 +32,7 @@ export function renderStopsTab(ctx) {
   const leftHdr = document.createElement('div');
   leftHdr.className = 'flex items-center justify-between gap-2';
   const leftTitle = document.createElement('div');
-  leftTitle.className = 'text-xs font-semibold text-[#1D1D1F] dark:text-white';
+  leftTitle.className = 'text-caption font-semibold text-ink-primary';
   leftTitle.textContent = `Paradas de la ruta (${stops.length})`;
 
   const addBtn = document.createElement('button');
@@ -59,10 +59,10 @@ export function renderStopsTab(ctx) {
   stops.forEach((stop, idx) => {
     const selected = ui.stopMode === 'edit' && ui.editingStopId === stop.id;
     const card = document.createElement('div');
-    card.className = `p-2.5 rounded-2xl transition border ${
+    card.className = `p-2.5 rounded-ui-lg transition border ${
       selected
-        ? 'bg-[#007AFF]/10 border-[#007AFF]/40 dark:bg-[#0A84FF]/15'
-        : 'glass-subtle border-transparent'
+        ? 'bg-accent/10 border-accent/40'
+        : 'glass-card border-transparent'
     }`;
 
     const row = document.createElement('div');
@@ -80,9 +80,9 @@ export function renderStopsTab(ctx) {
     });
 
     const titleLine = document.createElement('div');
-    titleLine.className = 'flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-white truncate';
+    titleLine.className = 'flex items-center gap-1.5 text-caption font-semibold text-ink-primary truncate';
     const badge = document.createElement('span');
-    badge.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/10 dark:bg-white/15 shrink-0 tabular-nums';
+    badge.className = 'glass-badge glass-badge-neutral px-1.5 py-0.5 rounded-ui-sm font-bold shrink-0 tabular-nums';
     badge.textContent = `#${stop.order} ${stop.short}`;
     const nameSpan = document.createElement('span');
     nameSpan.className = 'truncate';
@@ -91,12 +91,14 @@ export function renderStopsTab(ctx) {
     titleLine.appendChild(nameSpan);
 
     const subLine = document.createElement('div');
-    subLine.className = 'text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 truncate';
+    subLine.className = 'text-micro text-ink-secondary mt-0.5 truncate';
     const hpn = Math.max(0, Number(stop.hotelPerNight) || 0);
     const hotelTag = stop.nights > 0 && hpn > 0
       ? ` · Hotel ${store.formatMoney(hpn)}/n (${store.formatMoney(Math.round(stop.nights * hpn))})`
       : '';
-    subLine.textContent = `${stop.country} · ${stop.dates} · ${stop.nights}n${hotelTag}`;
+    const subText = `${stop.country} · ${stop.dates} · ${stop.nights}n${hotelTag}`;
+    subLine.textContent = subText;
+    subLine.title = subText;
 
     infoBtn.appendChild(titleLine);
     infoBtn.appendChild(subLine);
@@ -108,7 +110,8 @@ export function renderStopsTab(ctx) {
     upBtn.type = 'button';
     upBtn.disabled = idx === 0;
     upBtn.title = 'Subir orden';
-    upBtn.className = 'apple-btn touch-target w-6 h-6 rounded-lg glass-subtle text-[11px] font-bold disabled:opacity-30';
+    upBtn.setAttribute('aria-label', `Subir orden de ${stop.name}`);
+    upBtn.className = 'glass-button touch-target w-7 h-7 p-0 rounded-ui-sm text-micro font-bold';
     upBtn.textContent = '↑';
     upBtn.addEventListener('click', async () => {
       const res = await store.moveDestination(stop.id, -1);
@@ -123,7 +126,8 @@ export function renderStopsTab(ctx) {
     downBtn.type = 'button';
     downBtn.disabled = idx === stops.length - 1;
     downBtn.title = 'Bajar orden';
-    downBtn.className = 'apple-btn touch-target w-6 h-6 rounded-lg glass-subtle text-[11px] font-bold disabled:opacity-30';
+    downBtn.setAttribute('aria-label', `Bajar orden de ${stop.name}`);
+    downBtn.className = 'glass-button touch-target w-7 h-7 p-0 rounded-ui-sm text-micro font-bold';
     downBtn.textContent = '↓';
     downBtn.addEventListener('click', async () => {
       const res = await store.moveDestination(stop.id, 1);
@@ -146,11 +150,11 @@ export function renderStopsTab(ctx) {
 
   // Right column: Add or Edit Form
   const rightCol = document.createElement('div');
-  rightCol.className = 'lg:col-span-7 glass-subtle rounded-2xl p-4 space-y-3';
+  rightCol.className = 'lg:col-span-7 glass-card p-4 space-y-3';
 
   if (ui.stopMode === 'add') {
     const hdr = document.createElement('div');
-    hdr.className = 'text-sm font-semibold text-[#1D1D1F] dark:text-white';
+    hdr.className = 'text-body font-semibold text-ink-primary';
     hdr.textContent = 'Incluir nuevo destino europeo';
     rightCol.appendChild(hdr);
 
@@ -182,7 +186,7 @@ export function renderStopsTab(ctx) {
         .forEach(p => {
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'apple-btn px-2.5 py-1 rounded-full glass-subtle text-[11px] font-medium text-[#1D1D1F] dark:text-white hover:bg-[#007AFF]/15';
+          chip.className = 'glass-button touch-target px-2.5 py-1 rounded-full text-micro font-medium hover:bg-accent/10';
           chip.textContent = `${p.name} (${p.short})`;
           chip.addEventListener('click', () => {
             nameInput.value = p.name;
@@ -242,7 +246,7 @@ export function renderStopsTab(ctx) {
     const createDaysCheck = document.createElement('input');
     createDaysCheck.type = 'checkbox';
     createDaysCheck.checked = true;
-    createDaysCheck.className = 'rounded border-black/20 text-[#007AFF] focus:ring-[#007AFF]';
+    createDaysCheck.className = 'rounded border-black/20 text-accent focus:ring-accent';
 
     form.appendChild(makeField('Ciudad / Destino *', nameInput));
     form.appendChild(makeField('Código (3-4 letras)', shortInput));
@@ -264,7 +268,7 @@ export function renderStopsTab(ctx) {
     form.appendChild(makeField('Equipaje / Hotel', luggageInput, 'sm:col-span-2'));
 
     const checkLabel = document.createElement('label');
-    checkLabel.className = 'sm:col-span-2 flex items-center gap-2 text-xs text-[#3A3A3C] dark:text-[#D1D1D6] cursor-pointer';
+    checkLabel.className = 'sm:col-span-2 flex items-center gap-2 text-caption text-ink-secondary cursor-pointer';
     checkLabel.appendChild(createDaysCheck);
     const checkSpan = document.createElement('span');
     checkSpan.textContent = 'Crear días automáticamente en la agenda con bloques horarios 24h base';
@@ -346,7 +350,7 @@ export function renderStopsTab(ctx) {
       const hdr = document.createElement('div');
       hdr.className = 'flex items-center justify-between gap-2';
       const title = document.createElement('div');
-      title.className = 'text-sm font-semibold text-[#1D1D1F] dark:text-white';
+      title.className = 'text-body font-semibold text-ink-primary';
       title.textContent = `Editar parada #${stop.order}: ${stop.name}`;
 
       const delBtn = makeInlineConfirmBtn({

@@ -106,7 +106,7 @@ export function showToast(message, variant = 'info') {
   pill.setAttribute('aria-live', 'polite');
 
   const toneCls = variant === 'error'
-    ? 'bg-[#FF3B30] text-white border-[#FF3B30]/40'
+    ? 'bg-status-danger-solid text-white border-status-danger-solid/40'
     : variant === 'success'
       ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] border-white/15'
       : 'bg-[#1D1D1F]/95 text-white dark:bg-[#2C2C2E]/95 dark:text-white border-white/15';
@@ -115,10 +115,10 @@ export function showToast(message, variant = 'info') {
 
   const iconWrap = document.createElement('span');
   iconWrap.className = variant === 'success'
-    ? 'inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#34C759] text-white shrink-0'
+    ? 'inline-flex items-center justify-center w-4 h-4 rounded-full bg-status-success-solid text-white shrink-0'
     : variant === 'error'
       ? 'inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/20 text-white shrink-0'
-      : 'inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#007AFF] text-white shrink-0';
+      : 'inline-flex items-center justify-center w-4 h-4 rounded-full bg-accent-solid text-white shrink-0';
   iconWrap.appendChild(createIconEl(variant === 'error' ? 'x' : 'check', 'w-2.5 h-2.5'));
 
   const textEl = document.createElement('span');
@@ -346,13 +346,13 @@ export function initScrollSpy() {
 
     navMapLink.className = `apple-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs ${
       mapActive
-        ? 'font-semibold text-[#1D1D1F] dark:text-white'
-        : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
+        ? 'font-semibold text-ink-primary'
+        : 'font-medium text-ink-secondary hover:text-ink-primary'
     }`;
     navCommentsLink.className = `apple-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs ${
       !mapActive
-        ? 'font-semibold text-[#1D1D1F] dark:text-white'
-        : 'font-medium text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
+        ? 'font-semibold text-ink-primary'
+        : 'font-medium text-ink-secondary hover:text-ink-primary'
     }`;
 
     updateSegmentedGroup(navTrack);

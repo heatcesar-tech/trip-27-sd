@@ -87,8 +87,8 @@ export function createDesignerController({ store, mapCtrl, onTripMutated, getAct
     tabBtns.forEach(btn => {
       const active = btn.dataset.designerTab === ui.tab;
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      btn.className = `designer-tab apple-btn px-3 py-1 rounded-full text-xs ${
-        active ? 'font-semibold text-[#1D1D1F] dark:text-white' : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+      btn.className = `designer-tab apple-btn touch-target px-3 py-1 rounded-full text-caption whitespace-nowrap ${
+        active ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
       }`;
     });
     if (tabBtns[0]) updateSegmentedGroup(tabBtns[0].parentElement);

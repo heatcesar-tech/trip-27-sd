@@ -584,11 +584,11 @@ export const ROUTE_STRIP_ITEMS = [
 ];
 
 export const SCHED_CATEGORIES = {
-  sleep: { label: 'Dormir', icon: 'sleep', bar: 'bg-[#5856D6]', badge: 'bg-[#5856D6]/12 text-[#5856D6] dark:text-[#A5A4F3] border-[#5856D6]/25' },
-  meal: { label: 'Comer', icon: 'meal', bar: 'bg-[#FF9500]', badge: 'bg-[#FF9500]/12 text-[#B25000] dark:text-[#FF9F0A] border-[#FF9500]/25' },
-  rest: { label: 'Descanso', icon: 'rest', bar: 'bg-[#34C759]', badge: 'bg-[#34C759]/12 text-[#1E7E34] dark:text-[#30D158] border-[#34C759]/25' },
-  transit: { label: 'Traslado', icon: 'transit', bar: 'bg-[#007AFF]', badge: 'bg-[#007AFF]/12 text-[#007AFF] dark:text-[#0A84FF] border-[#007AFF]/25' },
-  activity: { label: 'Actividad', icon: 'activity', bar: 'bg-[#AF52DE]', badge: 'bg-[#AF52DE]/12 text-[#8944AB] dark:text-[#BF5AF2] border-[#AF52DE]/25' }
+  sleep: { label: 'Dormir', icon: 'sleep', bar: 'bg-[#4B46C6]', badge: 'bg-[#4B46C6]/[0.12] text-[#4B46C6] dark:text-[#A5B4FC] border-[#4B46C6]/25' },
+  meal: { label: 'Comer', icon: 'meal', bar: 'bg-[#A34D00]', badge: 'bg-[#A34D00]/[0.12] text-[#A34D00] dark:text-[#FDBA74] border-[#A34D00]/25' },
+  rest: { label: 'Descanso', icon: 'rest', bar: 'bg-[#1A7F37]', badge: 'bg-[#1A7F37]/[0.12] text-[#1A7F37] dark:text-[#4ADE80] border-[#1A7F37]/25' },
+  transit: { label: 'Traslado', icon: 'transit', bar: 'bg-[#0062CC]', badge: 'bg-[#0062CC]/[0.12] text-[#0062CC] dark:text-[#5CACFF] border-[#0062CC]/25' },
+  activity: { label: 'Actividad', icon: 'activity', bar: 'bg-[#7E3AF2]', badge: 'bg-[#7E3AF2]/[0.12] text-[#7E3AF2] dark:text-[#C4B5FD] border-[#7E3AF2]/25' }
 };
 
 export const ICON_PATHS = {

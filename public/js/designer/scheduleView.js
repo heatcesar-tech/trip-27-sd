@@ -29,10 +29,10 @@ export function renderScheduleTab(ctx) {
 
   // Top bar: Day selector + Add Day toggle
   const topBar = document.createElement('div');
-  topBar.className = 'flex flex-wrap items-center justify-between gap-2 glass-subtle rounded-2xl p-3';
+  topBar.className = 'flex flex-wrap items-center justify-between gap-2 glass-card p-3';
 
   const selectorGroup = document.createElement('div');
-  selectorGroup.className = 'flex items-center gap-2 flex-1 min-w-[220px]';
+  selectorGroup.className = 'flex items-center gap-2 flex-1 min-w-0 sm:min-w-[220px]';
 
   const daySelect = makeSelect(
     days.map(d => ({ value: d.id, label: `Día ${d.num} · ${d.date} · ${d.city}` })),
@@ -73,7 +73,7 @@ export function renderScheduleTab(ctx) {
 
   if (ui.addingDay) {
     const addForm = document.createElement('form');
-    addForm.className = 'glass-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-apple-in';
+    addForm.className = 'glass-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-apple-in';
     const stopSelect = makeSelect(stops.map(s => ({ value: s.id, label: `#${s.order} ${s.name}` })), stops[0]?.id);
     const dateInput = makeInput({ placeholder: 'Ej. 16 may' });
     const cityInput = makeInput({ placeholder: 'Ciudad o ruta del día' });
@@ -136,12 +136,12 @@ export function renderScheduleTab(ctx) {
 
   // Left: Day summary form
   const dayCard = document.createElement('div');
-  dayCard.className = 'lg:col-span-5 glass-subtle rounded-2xl p-4 space-y-3';
+  dayCard.className = 'lg:col-span-5 glass-card p-4 space-y-3';
 
   const dayHdr = document.createElement('div');
   dayHdr.className = 'flex items-center justify-between gap-2';
   const dayTitle = document.createElement('div');
-  dayTitle.className = 'text-xs font-semibold text-[#1D1D1F] dark:text-white';
+  dayTitle.className = 'text-caption font-semibold text-ink-primary';
   dayTitle.textContent = `Resumen Día ${day.num}`;
   dayHdr.appendChild(dayTitle);
   dayHdr.appendChild(makeInlineConfirmBtn({
@@ -217,12 +217,12 @@ export function renderScheduleTab(ctx) {
 
   // Right: 24h Timeline Blocks CRUD
   const schedCard = document.createElement('div');
-  schedCard.className = 'lg:col-span-7 glass-subtle rounded-2xl p-4 space-y-3';
+  schedCard.className = 'lg:col-span-7 glass-card p-4 space-y-3';
 
   const schedHdr = document.createElement('div');
   schedHdr.className = 'flex flex-wrap items-center justify-between gap-2';
   const schedTitle = document.createElement('div');
-  schedTitle.className = 'text-xs font-semibold text-[#1D1D1F] dark:text-white';
+  schedTitle.className = 'text-caption font-semibold text-ink-primary';
   schedTitle.textContent = `Bloques horarios 24h (${day.timeline.length})`;
   schedHdr.appendChild(schedTitle);
 
@@ -276,15 +276,15 @@ export function renderScheduleTab(ctx) {
 
   const covBadge = document.createElement('span');
   covBadge.className = coveredMins >= 1440
-    ? 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#34C759]/15 text-[#1E7E34] dark:text-[#30D158] tabular-nums'
-    : 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A] tabular-nums';
+    ? 'glass-badge glass-badge-success tabular-nums'
+    : 'glass-badge glass-badge-warning tabular-nums';
   covBadge.textContent = `Cobertura: ${formatMinutesLabel(coveredMins)} / 24 h`;
   schedBadges.appendChild(covBadge);
 
   const dayActCost = day.timeline.reduce((s, b) => s + Math.max(0, Number(b.cost) || 0), 0);
   if (dayActCost > 0) {
     const actCostBadge = document.createElement('span');
-    actCostBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#34C759]/15 text-[#1E7E34] dark:text-[#30D158] tabular-nums';
+    actCostBadge.className = 'glass-badge glass-badge-success tabular-nums';
     actCostBadge.textContent = `Extras día: ${store.formatMoney(Math.round(dayActCost))}`;
     schedBadges.appendChild(actCostBadge);
   }
@@ -309,7 +309,7 @@ export function renderScheduleTab(ctx) {
 
   if (conflictLabels.length > 0) {
     const warn = document.createElement('div');
-    warn.className = 'px-3 py-1.5 rounded-xl bg-[#FF9500]/15 border border-[#FF9500]/25 text-[11px] font-medium text-[#B25000] dark:text-[#FF9F0A]';
+    warn.className = 'px-3 py-1.5 rounded-ui-md bg-status-warning/10 border border-status-warning/25 text-micro font-medium text-status-warning';
     warn.textContent = `Traslape horario (${conflictLabels.length}): ${conflictLabels.slice(0, 2).join(' · ')}`;
     schedCard.appendChild(warn);
   }
@@ -321,27 +321,27 @@ export function renderScheduleTab(ctx) {
   day.timeline.forEach((blk, idx) => {
     const hasOverlap = overlapIndices.has(idx);
     const rowForm = document.createElement('form');
-    rowForm.className = `p-2.5 rounded-xl bg-white/55 dark:bg-white/5 border space-y-2 ${
-      hasOverlap ? 'border-[#FF3B30]/40 ring-1 ring-[#FF3B30]/60' : 'border-black/5 dark:border-white/10'
+    rowForm.className = `p-2.5 rounded-ui-md bg-black/[0.025] dark:bg-white/[0.04] border space-y-2 ${
+      hasOverlap ? 'border-status-danger/40 ring-1 ring-status-danger/60' : 'border-black/5 dark:border-white/10'
     }`;
 
     const topRow = document.createElement('div');
     topRow.className = 'flex flex-wrap items-center gap-1.5';
 
     const startIn = makeInput({ type: 'time', value: blk.start });
-    startIn.className = `${INPUT_CLS} w-[105px] px-2 py-1 text-[11px] font-mono`;
+    startIn.className = `${INPUT_CLS} flex-1 min-w-[92px] sm:flex-none sm:w-[105px] px-2 py-1 text-micro font-mono`;
 
     const endIn = makeInput({ type: 'time', value: blk.end });
-    endIn.className = `${INPUT_CLS} w-[105px] px-2 py-1 text-[11px] font-mono`;
+    endIn.className = `${INPUT_CLS} flex-1 min-w-[92px] sm:flex-none sm:w-[105px] px-2 py-1 text-micro font-mono`;
 
     const catSel = makeSelect(
       Object.entries(SCHED_CATEGORIES).map(([k, v]) => ({ value: k, label: v.label })),
       blk.category
     );
-    catSel.className = `${INPUT_CLS} w-[112px] px-2 py-1 text-[11px] bg-transparent`;
+    catSel.className = `${INPUT_CLS} w-full sm:w-[116px] px-2 py-1 text-micro bg-transparent`;
 
     const titleIn = makeInput({ value: blk.title, placeholder: 'Título de actividad' });
-    titleIn.className = `${INPUT_CLS} flex-1 min-w-[140px] px-2.5 py-1 text-[11px] font-medium`;
+    titleIn.className = `${INPUT_CLS} w-full sm:w-auto sm:flex-1 sm:min-w-[140px] px-2.5 py-1 text-micro font-medium`;
 
     topRow.appendChild(startIn);
     topRow.appendChild(endIn);
@@ -352,7 +352,7 @@ export function renderScheduleTab(ctx) {
     bottomRow.className = 'flex flex-wrap items-center gap-1.5';
 
     const detailIn = makeInput({ value: blk.detail, placeholder: 'Detalle o nota breve...' });
-    detailIn.className = `${INPUT_CLS} flex-1 min-w-[140px] px-2.5 py-1 text-[11px]`;
+    detailIn.className = `${INPUT_CLS} w-full sm:w-auto sm:flex-1 sm:min-w-[140px] px-2.5 py-1 text-micro`;
 
     const blkCostIn = makeInput({
       type: 'number',
@@ -362,11 +362,11 @@ export function renderScheduleTab(ctx) {
       placeholder: '€0'
     });
     blkCostIn.title = 'Costo estimado de esta actividad (€)';
-    blkCostIn.className = `${INPUT_CLS} w-[76px] px-2 py-1 text-[11px] font-mono tabular-nums`;
+    blkCostIn.className = `${INPUT_CLS} w-[80px] px-2 py-1 text-micro font-mono tabular-nums`;
 
     const saveBlk = document.createElement('button');
     saveBlk.type = 'submit';
-    saveBlk.className = `${BTN_SUBTLE} px-2.5 py-1 text-[11px] text-[#007AFF] dark:text-[#0A84FF] shrink-0`;
+    saveBlk.className = `${BTN_SUBTLE} px-2.5 py-1 text-micro text-accent shrink-0`;
     saveBlk.appendChild(createIconEl('check', 'w-3 h-3'));
     const sbTxt = document.createElement('span');
     sbTxt.textContent = 'Aplicar';
@@ -375,7 +375,7 @@ export function renderScheduleTab(ctx) {
     const delBlk = makeInlineConfirmBtn({
       label: '',
       confirmLabel: 'OK',
-      className: `${BTN_DANGER} px-2 py-1 text-[11px] shrink-0`,
+      className: `${BTN_DANGER} px-2 py-1 text-micro shrink-0`,
       onConfirm: async () => {
         const res = await store.deleteTimelineBlock(day.id, idx);
         setDirty(false);
@@ -424,23 +424,23 @@ export function renderScheduleTab(ctx) {
   const newBlockForm = document.createElement('form');
   newBlockForm.className = 'pt-2 border-t border-black/5 dark:border-white/10 space-y-2';
   const nbHdr = document.createElement('div');
-  nbHdr.className = 'text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]';
+  nbHdr.className = 'text-micro font-semibold uppercase tracking-wider text-ink-muted';
   nbHdr.textContent = '+ Añadir bloque horario';
   newBlockForm.appendChild(nbHdr);
 
   const nbRow = document.createElement('div');
   nbRow.className = 'flex flex-wrap items-center gap-1.5';
   const nbStart = makeInput({ type: 'time', value: '17:00' });
-  nbStart.className = `${INPUT_CLS} w-[105px] px-2 py-1 text-[11px] font-mono`;
+  nbStart.className = `${INPUT_CLS} flex-1 min-w-[92px] sm:flex-none sm:w-[105px] px-2 py-1 text-micro font-mono`;
   const nbEnd = makeInput({ type: 'time', value: '19:00' });
-  nbEnd.className = `${INPUT_CLS} w-[105px] px-2 py-1 text-[11px] font-mono`;
+  nbEnd.className = `${INPUT_CLS} flex-1 min-w-[92px] sm:flex-none sm:w-[105px] px-2 py-1 text-micro font-mono`;
   const nbCat = makeSelect(
     Object.entries(SCHED_CATEGORIES).map(([k, v]) => ({ value: k, label: v.label })),
     'activity'
   );
-  nbCat.className = `${INPUT_CLS} w-[112px] px-2 py-1 text-[11px] bg-transparent`;
+  nbCat.className = `${INPUT_CLS} w-full sm:w-[116px] px-2 py-1 text-micro bg-transparent`;
   const nbTitle = makeInput({ placeholder: 'Ej. Visita guiada o traslado...' });
-  nbTitle.className = `${INPUT_CLS} flex-1 min-w-[140px] px-2.5 py-1 text-[11px]`;
+  nbTitle.className = `${INPUT_CLS} w-full sm:w-auto sm:flex-1 sm:min-w-[140px] px-2.5 py-1 text-micro`;
 
   nbRow.appendChild(nbStart);
   nbRow.appendChild(nbEnd);
@@ -450,13 +450,13 @@ export function renderScheduleTab(ctx) {
   const nbRow2 = document.createElement('div');
   nbRow2.className = 'flex flex-wrap items-center gap-1.5';
   const nbDetail = makeInput({ placeholder: 'Detalle opcional...' });
-  nbDetail.className = `${INPUT_CLS} flex-1 min-w-[140px] px-2.5 py-1 text-[11px]`;
+  nbDetail.className = `${INPUT_CLS} w-full sm:w-auto sm:flex-1 sm:min-w-[140px] px-2.5 py-1 text-micro`;
   const nbCost = makeInput({ type: 'number', min: 0, step: 'any', placeholder: '€0' });
   nbCost.title = 'Costo opcional (€)';
-  nbCost.className = `${INPUT_CLS} w-[76px] px-2 py-1 text-[11px] font-mono tabular-nums`;
+  nbCost.className = `${INPUT_CLS} w-[80px] px-2 py-1 text-micro font-mono tabular-nums`;
   const nbBtn = document.createElement('button');
   nbBtn.type = 'submit';
-  nbBtn.className = `${BTN_PRIMARY} px-3 py-1 text-[11px] shrink-0`;
+  nbBtn.className = `${BTN_PRIMARY} px-3 py-1 text-micro shrink-0`;
   nbBtn.appendChild(createIconEl('plus', 'w-3 h-3'));
   const nbBtnTxt = document.createElement('span');
   nbBtnTxt.textContent = 'Agregar';

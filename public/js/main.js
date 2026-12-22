@@ -52,6 +52,7 @@ let commentsCtrl;
 let paletteCtrl;
 let designerCtrl;
 let shareResetTimer = null;
+let activeMapPreset = 'full';
 
 const store = createTripStore({
   onChange() {
@@ -109,17 +110,33 @@ function renderMapPresets() {
     }
   });
 
+  const paintPresetBtns = () => {
+    wrap.querySelectorAll('.preset-btn').forEach(b => {
+      const isActive = b.dataset.preset === activeMapPreset;
+      b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      b.className = isActive
+        ? 'preset-btn glass-button touch-target rounded-full px-3 py-1 text-caption font-semibold bg-accent-solid hover:bg-accent-solid-hover text-white border-transparent'
+        : 'preset-btn glass-button touch-target rounded-full px-3 py-1 text-caption font-medium';
+    });
+  };
+
   presets.forEach(([key, label]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.preset = key;
-    btn.className = 'preset-btn apple-btn px-3 py-1 rounded-full text-xs font-medium glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7]';
     btn.textContent = label;
     btn.addEventListener('click', () => {
+      activeMapPreset = key;
+      paintPresetBtns();
       if (mapCtrl) mapCtrl.focusPreset(key);
     });
     wrap.appendChild(btn);
   });
+
+  if (!presets.some(([key]) => key === activeMapPreset)) {
+    activeMapPreset = 'full';
+  }
+  paintPresetBtns();
 }
 
 function syncDynamicCounters() {
@@ -180,22 +197,22 @@ function syncThemeButton(animate = false) {
   }
   icon.textContent = '';
   if (state.darkMode) {
-    icon.appendChild(createIconEl('sun', 'w-3.5 h-3.5 text-[#FF9F0A]'));
+    icon.appendChild(createIconEl('sun', 'w-3.5 h-3.5 text-status-warning'));
     label.textContent = 'Modo claro';
   } else {
-    icon.appendChild(createIconEl('moon', 'w-3.5 h-3.5 text-[#5856D6]'));
+    icon.appendChild(createIconEl('moon', 'w-3.5 h-3.5 text-status-indigo'));
     label.textContent = 'Modo nocturno';
   }
 }
 
 function sync3DButton() {
-  const activeCls = 'bg-[#007AFF] text-white shadow-sm';
-  const inactiveCls = 'hover:bg-black/5 dark:hover:bg-white/10 text-[#1D1D1F] dark:text-white';
+  const activeCls = 'bg-accent-solid hover:bg-accent-solid-hover text-white shadow-glass-card';
+  const inactiveCls = 'hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary';
 
   const mapBtn = document.getElementById('map-3d-toggle');
   if (mapBtn) {
     mapBtn.setAttribute('aria-pressed', state.is3D ? 'true' : 'false');
-    mapBtn.className = `apple-btn w-8 h-8 flex items-center justify-center rounded-xl text-[10px] font-bold transition ${
+    mapBtn.className = `apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md text-micro font-bold transition ${
       state.is3D ? activeCls : inactiveCls
     }`;
   }
@@ -203,7 +220,7 @@ function sync3DButton() {
   const navBtn = document.getElementById('nav-3d');
   if (navBtn) {
     navBtn.setAttribute('aria-pressed', state.is3D ? 'true' : 'false');
-    navBtn.className = `apple-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+    navBtn.className = `apple-btn touch-target hidden sm:inline-flex px-2.5 py-1 rounded-full text-micro font-bold transition ${
       state.is3D ? activeCls : inactiveCls
     }`;
   }
@@ -214,25 +231,25 @@ function syncNavbarContext() {
   const progress = document.getElementById('nav-progress-fill');
   const trip = store.getTrip();
 
-  let color = '#007AFF';
+  let color = 'var(--accent)';
   let pct = 11;
 
   if (state.selectedDayId) {
     const day = store.getDayById(state.selectedDayId);
     if (day && trip.days.length) {
-      color = '#5856D6';
+      color = 'var(--color-indigo)';
       pct = Math.max(6, Math.round((day.num / trip.days.length) * 100));
     }
   } else if (state.selectedLegId) {
     const leg = store.getLegById(state.selectedLegId);
     if (leg && trip.legs.length) {
-      color = leg.mode === 'flight' ? '#FF9500' : (leg.mode === 'highspeed' ? '#007AFF' : '#34C759');
+      color = leg.mode === 'flight' ? 'var(--color-warning)' : (leg.mode === 'highspeed' ? 'var(--accent)' : 'var(--color-success)');
       pct = Math.max(10, Math.round((leg.index / trip.legs.length) * 100));
     }
   } else if (state.selectedStopId) {
     const stop = store.getStopById(state.selectedStopId);
     if (stop && trip.stops.length) {
-      color = '#AF52DE';
+      color = 'var(--color-indigo)';
       pct = Math.max(10, Math.round((stop.order / trip.stops.length) * 100));
     }
   }
@@ -292,11 +309,11 @@ function syncSideTabUI(tabName) {
   tabLegs.setAttribute('aria-selected', isLegs ? 'true' : 'false');
   tabDays.setAttribute('aria-selected', !isLegs ? 'true' : 'false');
 
-  tabLegs.className = `side-tab apple-btn px-3 py-1 rounded-full text-xs ${
-    isLegs ? 'font-semibold text-[#1D1D1F] dark:text-white' : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+  tabLegs.className = `side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+    isLegs ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
   }`;
-  tabDays.className = `side-tab apple-btn px-3 py-1 rounded-full text-xs ${
-    !isLegs ? 'font-semibold text-[#1D1D1F] dark:text-white' : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+  tabDays.className = `side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+    !isLegs ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
   }`;
 
   updateSegmentedGroup(tabLegs.parentElement);
@@ -410,12 +427,12 @@ async function handleShareClick() {
 
   if (shareResetTimer) clearTimeout(shareResetTimer);
   iconEl.textContent = '';
-  iconEl.className = 'inline-flex items-center text-[#34C759]';
+  iconEl.className = 'inline-flex items-center text-status-success';
   iconEl.appendChild(createIconEl('check', 'w-3.5 h-3.5'));
 
   shareResetTimer = setTimeout(() => {
     iconEl.textContent = '';
-    iconEl.className = 'inline-flex items-center text-[#007AFF] dark:text-[#0A84FF]';
+    iconEl.className = 'inline-flex items-center text-accent';
     iconEl.appendChild(createIconEl('share', 'w-3.5 h-3.5'));
   }, 1500);
 }
@@ -645,8 +662,8 @@ function applyTransportFilter(filterName) {
   filterBtns.forEach(b => {
     const active = b.dataset.filter === state.filter;
     b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    b.className = `filter-btn apple-btn px-3 py-1 rounded-full text-xs ${
-      active ? 'font-semibold text-[#1D1D1F] dark:text-white' : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+    b.className = `filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+      active ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
     }`;
   });
   if (filterBtns[0]) updateSegmentedGroup(filterBtns[0].parentElement);
@@ -725,8 +742,8 @@ document.querySelectorAll('.comment-filter-btn').forEach(btn => {
     document.querySelectorAll('.comment-filter-btn').forEach(b => {
       const active = b.dataset.commentFilter === state.commentFilter;
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.className = `comment-filter-btn apple-btn px-3 py-1 rounded-full text-xs ${
-        active ? 'font-semibold text-[#1D1D1F] dark:text-white' : 'font-medium text-[#6E6E73] dark:text-[#98989D]'
+      b.className = `comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+        active ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
       }`;
     });
     updateSegmentedGroup(btn.parentElement);
@@ -734,13 +751,20 @@ document.querySelectorAll('.comment-filter-btn').forEach(btn => {
   });
 });
 
-document.getElementById('toggle-updates-btn')?.addEventListener('click', () => {
+function setUpdatesDrawerOpen(willOpen) {
   const drawer = document.getElementById('updates-drawer');
   const btn = document.getElementById('toggle-updates-btn');
   if (!drawer) return;
-  const willOpen = drawer.classList.contains('hidden');
-  drawer.classList.toggle('hidden', !willOpen);
+  drawer.classList.toggle('open', willOpen);
+  drawer.classList.toggle('pointer-events-none', !willOpen);
+  drawer.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
   if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+document.getElementById('toggle-updates-btn')?.addEventListener('click', () => {
+  const drawer = document.getElementById('updates-drawer');
+  if (!drawer) return;
+  setUpdatesDrawerOpen(!drawer.classList.contains('open'));
 });
 
 // Keyboard Shortcuts
@@ -780,8 +804,8 @@ document.addEventListener('keydown', async (e) => {
       return;
     }
     const drawer = document.getElementById('updates-drawer');
-    if (drawer && !drawer.classList.contains('hidden')) {
-      drawer.classList.add('hidden');
+    if (drawer && drawer.classList.contains('open')) {
+      setUpdatesDrawerOpen(false);
       return;
     }
     if (state.expandedDayId) {

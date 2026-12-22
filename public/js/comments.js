@@ -73,6 +73,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
   const submitBtn = document.getElementById('comment-submit-btn');
 
   let isLoadingComments = true;
+  let loadError = false;
   let pendingDeleteId = null;
 
   const savedAuthor = localStorage.getItem(AUTHOR_STORAGE_KEY);
@@ -99,7 +100,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
     }
     if (dot) {
       dot.className = `w-2 h-2 rounded-full shrink-0 transition-colors ${
-        available ? 'bg-[#34C759]' : 'bg-[#FF9500]'
+        available ? 'bg-status-success' : 'bg-status-warning'
       }`;
     }
   }
@@ -135,7 +136,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
 
     for (let i = 0; i < 3; i++) {
       const card = document.createElement('div');
-      card.className = 'glass-subtle rounded-2xl p-3.5 space-y-2.5';
+      card.className = 'glass-card p-3.5 space-y-2.5';
 
       const row = document.createElement('div');
       row.className = 'flex items-center gap-2';
@@ -167,6 +168,24 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
 
     listEl.textContent = '';
 
+    if (loadError && state.comments.length === 0) {
+      if (emptyEl) emptyEl.classList.add('hidden');
+      const errBox = document.createElement('div');
+      errBox.className = 'glass-error-state p-6';
+      const msg = document.createElement('p');
+      msg.className = 'font-medium';
+      msg.textContent = 'No se pudieron cargar los comentarios. Verifica la conexión con el servidor.';
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'glass-button-danger touch-target rounded-full px-4 py-1.5 mt-1';
+      retryBtn.textContent = 'Reintentar';
+      retryBtn.addEventListener('click', () => loadComments());
+      errBox.appendChild(msg);
+      errBox.appendChild(retryBtn);
+      listEl.appendChild(errBox);
+      return;
+    }
+
     const sel = getSelectionContext(state, store);
     const filtered = state.comments.filter(c => {
       if (state.commentFilter === 'open') return c.status === 'open';
@@ -190,9 +209,9 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       const isOptimistic = String(comment.id).startsWith('temp-');
 
       const card = document.createElement('article');
-      card.className = `glass-subtle rounded-2xl p-3.5 transition animate-apple-in ${
+      card.className = `glass-card p-3.5 transition animate-apple-in ${
         isResolved ? 'opacity-75' : ''
-      } ${isOptimistic ? 'ring-1 ring-[#007AFF]/30' : ''}`;
+      } ${isOptimistic ? 'ring-1 ring-accent/30' : ''}`;
 
       const header = document.createElement('div');
       header.className = 'flex items-start justify-between gap-2 flex-wrap';
@@ -201,17 +220,17 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       leftMeta.className = 'flex items-center gap-2 flex-wrap';
 
       const authorEl = document.createElement('span');
-      authorEl.className = 'text-xs font-bold text-[#1D1D1F] dark:text-white';
+      authorEl.className = 'text-caption font-bold text-ink-primary';
       authorEl.textContent = comment.author_name;
 
       const contextPill = document.createElement('span');
-      contextPill.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/5 dark:bg-white/10 text-[#3A3A3C] dark:text-[#D1D1D6]';
+      contextPill.className = 'glass-badge glass-badge-neutral';
       contextPill.textContent = comment.target_label || 'Comentario General';
 
       const statusPill = document.createElement('span');
       statusPill.className = isResolved
-        ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#34C759]/15 text-[#1E7E34] dark:text-[#30D158]'
-        : 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF9500]/15 text-[#B25000] dark:text-[#FF9F0A]';
+        ? 'glass-badge glass-badge-success font-bold'
+        : 'glass-badge glass-badge-warning font-bold';
       statusPill.textContent = isResolved ? 'Resuelto' : 'Abierto';
 
       leftMeta.appendChild(authorEl);
@@ -219,7 +238,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       leftMeta.appendChild(statusPill);
 
       const dateEl = document.createElement('span');
-      dateEl.className = 'text-[11px] text-[#8E8E93]';
+      dateEl.className = 'text-micro text-ink-muted';
       dateEl.textContent = isOptimistic ? 'Guardando…' : formatDateTime(comment.created_at);
 
       header.appendChild(leftMeta);
@@ -227,7 +246,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
 
       // Strictly textContent to prevent XSS
       const bodyEl = document.createElement('p');
-      bodyEl.className = 'mt-2 text-xs text-[#3A3A3C] dark:text-[#E5E5EA] whitespace-pre-wrap leading-relaxed';
+      bodyEl.className = 'mt-2 text-caption text-ink-secondary whitespace-pre-wrap leading-relaxed';
       bodyEl.textContent = comment.body;
 
       const actions = document.createElement('div');
@@ -239,7 +258,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       if (comment.target_type !== 'general' && comment.target_id) {
         const focusBtn = document.createElement('button');
         focusBtn.type = 'button';
-        focusBtn.className = 'apple-btn text-[11px] font-semibold text-[#007AFF] dark:text-[#0A84FF] hover:underline';
+        focusBtn.className = 'apple-btn touch-target text-micro font-semibold text-accent hover:underline';
         focusBtn.textContent = 'Enfocar en mapa';
         focusBtn.addEventListener('click', () => {
           onFocusTarget(comment.target_type, comment.target_id);
@@ -253,19 +272,19 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       if (!isOptimistic) {
         const toggleStatusBtn = document.createElement('button');
         toggleStatusBtn.type = 'button';
-        toggleStatusBtn.className = 'apple-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7]';
+        toggleStatusBtn.className = 'glass-button touch-target px-2.5 py-1 rounded-full text-micro';
         toggleStatusBtn.textContent = isResolved ? 'Reabrir' : 'Marcar resuelto';
         toggleStatusBtn.addEventListener('click', () => toggleCommentStatus(comment.id, isResolved ? 'open' : 'resolved'));
         rightActions.appendChild(toggleStatusBtn);
 
         if (pendingDeleteId === comment.id) {
           const askLabel = document.createElement('span');
-          askLabel.className = 'text-[11px] font-semibold text-[#FF3B30] ml-1';
+          askLabel.className = 'text-micro font-semibold text-status-danger ml-1';
           askLabel.textContent = '¿Confirmar?';
 
           const yesBtn = document.createElement('button');
           yesBtn.type = 'button';
-          yesBtn.className = 'apple-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FF3B30] text-white';
+          yesBtn.className = 'glass-button-danger-solid touch-target px-2.5 py-1 rounded-full text-micro font-bold';
           yesBtn.textContent = 'Sí';
           yesBtn.addEventListener('click', () => {
             pendingDeleteId = null;
@@ -274,7 +293,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
 
           const noBtn = document.createElement('button');
           noBtn.type = 'button';
-          noBtn.className = 'apple-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle text-[#1D1D1F] dark:text-white';
+          noBtn.className = 'glass-button touch-target px-2.5 py-1 rounded-full text-micro';
           noBtn.textContent = 'No';
           noBtn.addEventListener('click', () => {
             pendingDeleteId = null;
@@ -287,7 +306,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
         } else {
           const deleteBtn = document.createElement('button');
           deleteBtn.type = 'button';
-          deleteBtn.className = 'apple-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/10';
+          deleteBtn.className = 'glass-button-danger touch-target px-2.5 py-1 rounded-full text-micro';
           deleteBtn.textContent = 'Eliminar';
           deleteBtn.addEventListener('click', () => {
             pendingDeleteId = comment.id;
@@ -319,11 +338,19 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
 
     if (!state.dbAvailable) {
       latestEl.textContent = 'Modo lectura · mapa y cronograma activos';
+      const li = document.createElement('li');
+      li.className = 'text-micro text-ink-muted py-1';
+      li.textContent = 'Base de datos no disponible: el historial se habilitará al conectar el servidor.';
+      listElUpdates.appendChild(li);
       return;
     }
 
     if (state.updates.length === 0) {
       latestEl.textContent = 'Sin cambios registrados todavía.';
+      const li = document.createElement('li');
+      li.className = 'text-micro text-ink-muted py-1';
+      li.textContent = 'Aún no hay actualizaciones publicadas para este itinerario.';
+      listElUpdates.appendChild(li);
       return;
     }
 
@@ -336,9 +363,9 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       li.className = 'border-b border-black/5 dark:border-white/10 pb-1.5 last:border-b-0';
 
       const top = document.createElement('div');
-      top.className = 'flex items-center justify-between gap-2 text-[11px] text-[#6E6E73] dark:text-[#98989D]';
+      top.className = 'flex items-center justify-between gap-2 text-micro text-ink-muted';
       const author = document.createElement('strong');
-      author.className = 'text-[#1D1D1F] dark:text-white';
+      author.className = 'text-ink-primary';
       author.textContent = item.author_name;
       const date = document.createElement('span');
       date.textContent = formatDateTime(item.created_at);
@@ -346,7 +373,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       top.appendChild(date);
 
       const summary = document.createElement('div');
-      summary.className = 'text-[#3A3A3C] dark:text-[#E5E5EA] mt-0.5';
+      summary.className = 'text-ink-secondary mt-0.5';
       summary.textContent = item.summary;
 
       li.appendChild(top);
@@ -357,6 +384,7 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
   }
 
   async function loadComments() {
+    loadError = false;
     if (state.comments.length === 0) {
       isLoadingComments = true;
       renderCommentsList();
@@ -366,8 +394,10 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.comments = Array.isArray(data.comments) ? data.comments : [];
+      loadError = false;
       setDbStatus(true);
     } catch {
+      loadError = true;
       setDbStatus(false);
     } finally {
       isLoadingComments = false;
@@ -552,8 +582,12 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
       e.preventDefault();
       const summaryInput = document.getElementById('update-summary');
       const summary = summaryInput ? summaryInput.value.trim() : '';
-      const authorName = (authorInput ? authorInput.value.trim() : '') || 'Viajero';
+      const typedAuthor = authorInput ? authorInput.value.trim() : '';
+      const authorName = typedAuthor || 'Viajero';
       if (!summary) return;
+      if (!typedAuthor) {
+        showToast('Publicando como "Viajero" (define tu nombre abajo para personalizar)', 'info');
+      }
 
       try {
         const res = await fetch('/api/updates', {

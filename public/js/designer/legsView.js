@@ -30,7 +30,7 @@ export function renderLegsTab(ctx) {
   const leftHdr = document.createElement('div');
   leftHdr.className = 'flex items-center justify-between gap-2';
   const leftTitle = document.createElement('div');
-  leftTitle.className = 'text-xs font-semibold text-[#1D1D1F] dark:text-white';
+  leftTitle.className = 'text-caption font-semibold text-ink-primary';
   leftTitle.textContent = `Tramos y tarifas (${legs.length})`;
 
   const addBtn = document.createElement('button');
@@ -62,10 +62,10 @@ export function renderLegsTab(ctx) {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `w-full text-left p-2.5 rounded-2xl transition border ${
+    btn.className = `touch-target w-full text-left p-2.5 rounded-ui-lg transition border ${
       selected
-        ? 'bg-[#007AFF]/10 border-[#007AFF]/40 dark:bg-[#0A84FF]/15'
-        : 'glass-subtle border-transparent hover:bg-white/80 dark:hover:bg-white/10'
+        ? 'bg-accent/10 border-accent/40'
+        : 'glass-card border-transparent hover:bg-black/[0.03] dark:hover:bg-white/5'
     }`;
     btn.addEventListener('click', () => {
       guardDirty(() => {
@@ -76,17 +76,17 @@ export function renderLegsTab(ctx) {
     });
 
     const top = document.createElement('div');
-    top.className = 'flex items-center justify-between gap-2 text-xs font-semibold text-[#1D1D1F] dark:text-white';
+    top.className = 'flex items-center justify-between gap-2 text-caption font-semibold text-ink-primary';
     const title = document.createElement('span');
     title.textContent = `#${leg.index} ${fromStop.short} → ${toStop.short}`;
     const price = document.createElement('span');
-    price.className = 'text-[#34C759] dark:text-[#30D158] tabular-nums';
+    price.className = 'text-status-success tabular-nums';
     price.textContent = store.formatMoneyRange(leg.costMin, leg.costMax);
     top.appendChild(title);
     top.appendChild(price);
 
     const sub = document.createElement('div');
-    sub.className = 'text-[11px] text-[#6E6E73] dark:text-[#98989D] mt-0.5 truncate';
+    sub.className = 'text-micro text-ink-secondary mt-0.5 truncate';
     sub.textContent = `${leg.date} · ${leg.transitTime} · ${leg.modeLabel}`;
 
     btn.appendChild(top);
@@ -97,7 +97,7 @@ export function renderLegsTab(ctx) {
   leftCol.appendChild(listEl);
 
   const rightCol = document.createElement('div');
-  rightCol.className = 'lg:col-span-7 glass-subtle rounded-2xl p-4 space-y-3';
+  rightCol.className = 'lg:col-span-7 glass-card p-4 space-y-3';
 
   const editingLeg = ui.legMode === 'edit' ? store.getLegById(ui.editingLegId) : null;
   const isNew = !editingLeg;
@@ -105,7 +105,7 @@ export function renderLegsTab(ctx) {
   const hdr = document.createElement('div');
   hdr.className = 'flex items-center justify-between gap-2';
   const title = document.createElement('div');
-  title.className = 'text-sm font-semibold text-[#1D1D1F] dark:text-white';
+  title.className = 'text-body font-semibold text-ink-primary';
   title.textContent = isNew
     ? 'Agregar nuevo tramo de transporte'
     : `Editar tramo #${editingLeg.index}`;
@@ -223,7 +223,7 @@ export function renderLegsTab(ctx) {
   const estBtn = document.createElement('button');
   estBtn.type = 'button';
   estBtn.className = BTN_SUBTLE;
-  estBtn.appendChild(createIconEl('sliders', 'w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF]'));
+  estBtn.appendChild(createIconEl('sliders', 'w-3.5 h-3.5 text-accent'));
   const estTxt = document.createElement('span');
   estTxt.textContent = 'Estimar por distancia';
   estBtn.appendChild(estTxt);

@@ -1,9 +1,9 @@
 import { closeModalA11y, createIconEl, openModalA11y, showToast } from '../ui.js';
 
-export const INPUT_CLS = 'w-full px-3 py-1.5 rounded-xl glass-subtle text-xs text-[#1D1D1F] dark:text-white placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50';
-export const BTN_PRIMARY = 'apple-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm hover:opacity-95 disabled:opacity-40';
-export const BTN_SUBTLE = 'apple-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold glass-subtle text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40';
-export const BTN_DANGER = 'apple-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#FF3B30]/12 text-[#FF3B30] dark:text-[#FF453A] hover:bg-[#FF3B30]/20';
+export const INPUT_CLS = 'glass-input';
+export const BTN_PRIMARY = 'glass-button-primary touch-target';
+export const BTN_SUBTLE = 'glass-button touch-target';
+export const BTN_DANGER = 'glass-button-danger touch-target';
 
 export function validateCoords(lngVal, latVal) {
   const lng = Number(lngVal);
@@ -21,7 +21,7 @@ export function makeField(labelText, inputEl, colClass = '') {
   const wrap = document.createElement('label');
   wrap.className = `block space-y-1 ${colClass}`.trim();
   const lbl = document.createElement('span');
-  lbl.className = 'block text-[10.5px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]';
+  lbl.className = 'block text-micro font-semibold uppercase tracking-wider text-ink-muted';
   lbl.textContent = labelText;
   wrap.appendChild(lbl);
   wrap.appendChild(inputEl);
@@ -56,7 +56,7 @@ export function makeSelect(options, selectedValue = '') {
     const o = document.createElement('option');
     o.value = String(opt.value);
     o.textContent = opt.label;
-    o.className = 'bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-white';
+    o.className = 'bg-white dark:bg-[#1C1C1E] text-ink-primary';
     if (String(opt.value) === String(selectedValue)) o.selected = true;
     el.appendChild(o);
   });
@@ -77,9 +77,9 @@ export function makeInlineConfirmBtn({ label, confirmLabel = '¿Confirmar?', ico
     s.textContent = armed ? confirmLabel : label;
     btn.appendChild(s);
     if (armed) {
-      btn.classList.add('ring-2', 'ring-[#FF3B30]/60');
+      btn.classList.add('ring-2', 'ring-status-danger/60');
     } else {
-      btn.classList.remove('ring-2', 'ring-[#FF3B30]/60');
+      btn.classList.remove('ring-2', 'ring-status-danger/60');
     }
   };
   paint();
@@ -118,7 +118,7 @@ export function notifySyncToast(syncRes, customMsg) {
 export function buildCoordPickerRow({ ctx, lngInput, latInput, cityInput, countryInput, searchHintLabel = 'Buscar ciudad (OSM)' }) {
   const { mapCtrl, modal, closeBtn, ui } = ctx;
   const wrap = document.createElement('div');
-  wrap.className = 'sm:col-span-2 space-y-2 p-2.5 rounded-xl glass-subtle';
+  wrap.className = 'sm:col-span-2 space-y-2 p-3 glass-card';
 
   const topRow = document.createElement('div');
   topRow.className = 'flex flex-wrap items-center gap-2';
@@ -128,7 +128,7 @@ export function buildCoordPickerRow({ ctx, lngInput, latInput, cityInput, countr
     placeholder: 'Buscar coordenadas en OpenStreetMap (ej. Florencia, Lisboa)...'
   });
   geoQuery.dataset.ignoreDirty = 'true';
-  geoQuery.className = `${INPUT_CLS} flex-1 min-w-[180px]`;
+  geoQuery.className = `${INPUT_CLS} flex-1 min-w-[160px]`;
 
   const geoBtn = document.createElement('button');
   geoBtn.type = 'button';
@@ -141,7 +141,7 @@ export function buildCoordPickerRow({ ctx, lngInput, latInput, cityInput, countr
   const mapPickBtn = document.createElement('button');
   mapPickBtn.type = 'button';
   mapPickBtn.className = BTN_SUBTLE;
-  mapPickBtn.appendChild(createIconEl('mapPin', 'w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF]'));
+  mapPickBtn.appendChild(createIconEl('mapPin', 'w-3.5 h-3.5 text-accent'));
   const pickTxt = document.createElement('span');
   pickTxt.textContent = 'Marcar en mapa';
   mapPickBtn.appendChild(pickTxt);
@@ -163,22 +163,37 @@ export function buildCoordPickerRow({ ctx, lngInput, latInput, cityInput, countr
     }
     geoBtn.disabled = true;
     geoBtnTxt.textContent = 'Buscando...';
+    resultsBox.classList.remove('hidden');
     resultsBox.textContent = '';
+    const loadingRow = document.createElement('div');
+    loadingRow.className = 'w-full flex items-center gap-2 py-2 px-1 text-caption text-ink-secondary';
+    const spinner = document.createElement('span');
+    spinner.className = 'glass-spinner shrink-0';
+    spinner.setAttribute('aria-hidden', 'true');
+    const loadingTxt = document.createElement('span');
+    loadingTxt.textContent = `Consultando OpenStreetMap para "${q}"...`;
+    loadingRow.appendChild(spinner);
+    loadingRow.appendChild(loadingTxt);
+    resultsBox.appendChild(loadingRow);
+
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(q)}`, {
         headers: { Accept: 'application/json' }
       });
       if (!res.ok) throw new Error('Error consultando Nominatim');
       const list = await res.json();
+      resultsBox.textContent = '';
       if (!Array.isArray(list) || list.length === 0) {
+        const emptyBox = document.createElement('div');
+        emptyBox.className = 'glass-empty-state w-full py-3';
+        emptyBox.textContent = 'Sin resultados en OSM. Intenta incluir el país o marca el punto en el mapa.';
+        resultsBox.appendChild(emptyBox);
         showToast('Sin resultados; intenta con país incluido o marca en el mapa', 'info');
-        resultsBox.classList.add('hidden');
       } else {
-        resultsBox.classList.remove('hidden');
         list.forEach(item => {
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'apple-btn px-2.5 py-1 rounded-lg glass-subtle text-[11px] text-left hover:bg-[#007AFF]/12 text-[#1D1D1F] dark:text-white';
+          chip.className = 'glass-button touch-target px-2.5 py-1 rounded-ui-sm text-micro text-left hover:bg-accent/10';
           chip.textContent = item.display_name.split(',').slice(0, 3).join(', ');
           chip.addEventListener('click', () => {
             const lng = Number(item.lon);
@@ -201,6 +216,11 @@ export function buildCoordPickerRow({ ctx, lngInput, latInput, cityInput, countr
         });
       }
     } catch {
+      resultsBox.textContent = '';
+      const errBox = document.createElement('div');
+      errBox.className = 'glass-error-state w-full py-3';
+      errBox.textContent = 'No se pudo conectar con OpenStreetMap. Intenta de nuevo o usa "Marcar en mapa".';
+      resultsBox.appendChild(errBox);
       showToast('No se pudo conectar con geocodificador; usa un preset o el mapa', 'error');
     } finally {
       geoBtn.disabled = false;
