@@ -87,15 +87,14 @@ function haversineKm(c1, c2) {
 }
 
 const DEFAULT_HOTEL_BY_STOP = {
-  'madrid-start': 135,
-  milan: 145,
-  roma: 150,
-  napoles: 110,
+  'madrid-start': 238,
+  milan: 260,
+  roma: 209.5,
+  napoles: 133.33,
   pompeya: 0,
-  sorrento: 165,
-  oporto: 120,
-  vigo: 0,
-  'madrid-end': 135
+  sorrento: 0,
+  oporto: 140,
+  'madrid-end': 238
 };
 
 export function estimateLegStats(fromCoords, toCoords, mode) {
@@ -241,7 +240,7 @@ function validateAndNormalizeTrip(raw) {
       Number(rawMeta.exchangeRate) > 0 && Number.isFinite(Number(rawMeta.exchangeRate))
         ? Math.round(Number(rawMeta.exchangeRate) * 100) / 100
         : 21.5,
-    travelers: Math.max(1, Math.min(20, Math.round(Number(rawMeta.travelers) || 2)))
+    travelers: Math.max(1, Math.min(20, Math.round(Number(rawMeta.travelers) || 5)))
   };
 
   return {
@@ -372,7 +371,7 @@ export function createTripStore({ onChange }) {
 
   function computeMetrics() {
     const meta = trip.meta || createDefaultTripData().meta;
-    const travelers = Math.max(1, Math.min(20, Math.round(Number(meta.travelers) || 2)));
+    const travelers = Math.max(1, Math.min(20, Math.round(Number(meta.travelers) || 5)));
     const totalNights = trip.stops.reduce((sum, s) => sum + Math.max(0, Number(s.nights) || 0), 0);
     let trainLegs = 0;
     let flightLegs = 0;

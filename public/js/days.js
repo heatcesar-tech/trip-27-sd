@@ -165,11 +165,15 @@ export function renderDetailPanel(state, store, onEditAction) {
     destTitle.textContent = `En destino (${toStop.name})`;
     dest.appendChild(destTitle);
 
-    [
+    const destFields = [
       ['Foco', toStop.focus],
       ['Café', toStop.coffee],
       ['Físico', toStop.fitness]
-    ].forEach(([lbl, val]) => {
+    ];
+    if (toStop.hotel) {
+      destFields.unshift(['Hospedaje', toStop.hotel]);
+    }
+    destFields.forEach(([lbl, val]) => {
       const p = document.createElement('p');
       const s = document.createElement('strong');
       s.className = 'text-ink-primary';
@@ -215,12 +219,15 @@ export function renderDetailPanel(state, store, onEditAction) {
       ['Historia y Arquitectura', stop.focus],
       ['Café de especialidad', stop.coffee],
       ['Gimnasio / Sauna', stop.fitness],
-      ['Equipaje y Hotel', stop.luggage]
+      ['Equipaje y Logística', stop.luggage]
     ];
+    if (stop.hotel) {
+      stopFields.unshift(['Hospedaje', stop.hotel]);
+    }
     if (stop.nights > 0 && Number(stop.hotelPerNight) > 0) {
       const hotelTotal = Math.round(stop.nights * Number(stop.hotelPerNight));
       stopFields.push([
-        'Hospedaje estimado',
+        'Costo hospedaje (grupo)',
         `${store.formatMoney(stop.hotelPerNight)}/noche (${store.formatMoney(hotelTotal)} total)`
       ]);
     }
