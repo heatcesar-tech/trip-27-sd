@@ -27,40 +27,40 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
-<body class="ambient-bg text-ink-primary min-h-screen flex flex-col transition-colors duration-ui pb-36 lg:pb-0">
+<body class="ambient-bg text-ink-primary min-h-screen flex flex-col transition-colors duration-ui pb-24 lg:pb-0">
 
   <!-- Dynamic Island Toast Root -->
   <div id="toast-root" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2"></div>
 
   <!-- Scroll-Reactive Minimalist Floating Command Bar -->
   <div id="nav-shell" class="nav-shell sticky top-0 z-30">
-    <nav class="nav-bar glass-panel px-2.5 sm:px-5 py-2" aria-label="Navegación principal">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
-        <!-- Left: Brand + Interactive Dynamic Context Capsule + Inline Play -->
-        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 lg:flex-initial">
-          <a href="#top" class="apple-btn touch-target inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-micro font-semibold bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shrink-0">
-            <svg class="w-3 h-3 text-[#5CACFF] dark:text-[#0062CC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    <nav class="nav-bar glass-panel px-3 sm:px-5 py-2" aria-label="Navegación principal">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <!-- Left: Brand + Desktop Interactive Dynamic Context Capsule -->
+        <div class="flex items-center gap-2 min-w-0 lg:flex-initial">
+          <a href="#top" class="apple-btn touch-target-row inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-caption font-semibold bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shrink-0">
+            <svg class="w-3.5 h-3.5 text-[#5CACFF] dark:text-[#0062CC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
             <span>Europa 27</span>
           </a>
 
-          <div class="relative flex items-center gap-0.5 glass-subtle rounded-full p-0.5 min-w-0 flex-1 sm:flex-initial max-w-[170px] sm:max-w-[300px] overflow-hidden">
-            <button type="button" id="nav-prev" class="apple-btn touch-target w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" title="Elemento anterior (←)" aria-label="Elemento anterior">
+          <div class="hidden sm:flex relative items-center gap-0.5 glass-subtle rounded-full p-0.5 min-w-0 max-w-[330px] overflow-hidden">
+            <button type="button" id="nav-prev" class="apple-btn w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" title="Elemento anterior (←)" aria-label="Elemento anterior">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
 
-            <button type="button" id="nav-active-trigger" class="apple-btn touch-target flex items-center gap-1.5 px-1.5 sm:px-2 py-0.5 min-w-0 flex-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition text-left" title="Buscar o saltar en el itinerario (⌘K / Ctrl+K)">
+            <button type="button" id="nav-active-trigger" class="apple-btn flex items-center gap-1.5 px-2.5 py-1 min-w-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition text-left" title="Buscar o saltar en el itinerario (⌘K / Ctrl+K)">
               <span id="nav-context-dot" class="w-2 h-2 rounded-full bg-status-warning shrink-0 transition-colors" aria-hidden="true"></span>
-              <span id="nav-active-context" class="text-micro font-semibold text-ink-primary truncate">Tramo 1 · MAD → MIL</span>
-              <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-micro font-semibold bg-black/5 dark:bg-white/10 text-ink-secondary shrink-0">⌘K</kbd>
+              <span id="nav-active-context" class="text-micro font-semibold text-ink-primary whitespace-nowrap truncate max-w-[190px]">Tramo 1 · MAD → MIL</span>
+              <kbd class="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded text-micro font-semibold bg-black/5 dark:bg-white/10 text-ink-secondary shrink-0">⌘K</kbd>
             </button>
 
-            <button type="button" id="nav-next" class="apple-btn touch-target w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" title="Siguiente elemento (→)" aria-label="Siguiente elemento">
+            <button type="button" id="nav-next" class="apple-btn w-7 h-7 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" title="Siguiente elemento (→)" aria-label="Siguiente elemento">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
 
-            <span class="hidden sm:block w-px h-3.5 bg-black/10 dark:bg-white/15 mx-0.5 shrink-0" aria-hidden="true"></span>
+            <span class="w-px h-3.5 bg-black/10 dark:bg-white/15 mx-0.5 shrink-0" aria-hidden="true"></span>
 
-            <button type="button" id="nav-play" class="apple-btn touch-target hidden sm:flex w-6 h-6 items-center justify-center rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white shadow-glass-card shrink-0" title="Recorrer o pausar ruta (Espacio)" aria-label="Recorrer ruta">
+            <button type="button" id="nav-play" class="apple-btn flex w-7 h-7 items-center justify-center rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white shadow-glass-card shrink-0" title="Recorrer o pausar ruta (Espacio)" aria-label="Recorrer ruta">
             </button>
 
             <div class="nav-progress-track" aria-hidden="true">
@@ -69,7 +69,7 @@
           </div>
         </div>
 
-        <!-- Center: Sliding-Pill Segmented Section Jumpers -->
+        <!-- Center: Sliding-Pill Segmented Section Jumpers (Desktop) -->
         <div id="nav-jumpers" data-segmented="nav" class="segmented-track hidden lg:flex items-center gap-0.5">
           <a id="nav-link-map" href="#map-section" data-active="true" class="apple-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-caption font-semibold text-ink-primary">
             <svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
@@ -83,37 +83,37 @@
         </div>
 
         <!-- Right: Unified Liquid Glass Utility Cluster -->
-        <div class="flex items-center gap-0.5 sm:gap-1 glass-subtle rounded-full p-0.5 shrink-0">
-          <button type="button" id="nav-search" class="apple-btn touch-target inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-caption font-medium text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Búsqueda rápida (⌘K / /)" aria-label="Abrir búsqueda rápida">
-            <svg class="w-3.5 h-3.5 text-ink-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div class="flex items-center gap-1 glass-subtle rounded-full p-0.5 shrink-0">
+          <button type="button" id="nav-search" class="apple-btn touch-target inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full text-caption font-medium text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Búsqueda rápida (⌘K / /)" aria-label="Abrir búsqueda rápida">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-ink-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span class="hidden xl:inline text-micro text-ink-secondary">Buscar</span>
           </button>
 
           <span class="hidden sm:block w-px h-3.5 bg-black/10 dark:bg-white/10" aria-hidden="true"></span>
 
-          <button type="button" id="nav-3d" aria-pressed="false" class="apple-btn touch-target hidden sm:inline-flex px-2.5 py-1 rounded-full text-micro font-bold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Alternar edificios 3D (Tecla 3)">
+          <button type="button" id="nav-3d" aria-pressed="false" class="apple-btn hidden sm:inline-flex px-2.5 py-1 rounded-full text-micro font-bold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Alternar edificios 3D (Tecla 3)">
             3D
           </button>
 
-          <button type="button" id="nav-designer" class="apple-btn touch-target inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-caption font-semibold text-accent hover:bg-black/5 dark:hover:bg-white/10" title="Diseñador del viaje (Tecla E)" aria-label="Abrir diseñador de viaje">
+          <button type="button" id="nav-designer" class="apple-btn hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-caption font-semibold text-accent hover:bg-black/5 dark:hover:bg-white/10" title="Diseñador del viaje (Tecla E)" aria-label="Abrir diseñador de viaje">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span class="hidden lg:inline text-micro">Diseñar</span>
           </button>
 
-          <button type="button" id="nav-share" class="apple-btn touch-target hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Copiar enlace directo a la selección actual" aria-label="Copiar enlace directo">
+          <button type="button" id="nav-share" class="apple-btn touch-target inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" title="Copiar enlace directo a la selección actual" aria-label="Copiar enlace directo">
             <span id="nav-share-icon" class="inline-flex items-center text-accent">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
             </span>
             <span class="hidden lg:inline text-micro">Compartir</span>
           </button>
 
-          <button type="button" id="nav-shortcuts" class="apple-btn touch-target hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-full text-caption font-semibold text-ink-secondary hover:bg-black/5 dark:hover:bg-white/10 hover:text-ink-primary" title="Atajos de teclado (?)" aria-label="Atajos de teclado">
+          <button type="button" id="nav-shortcuts" class="apple-btn hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-full text-caption font-semibold text-ink-secondary hover:bg-black/5 dark:hover:bg-white/10 hover:text-ink-primary" title="Atajos de teclado (?)" aria-label="Atajos de teclado">
             ?
           </button>
 
           <span class="w-px h-3.5 bg-black/10 dark:bg-white/10" aria-hidden="true"></span>
 
-          <button type="button" id="theme-toggle" class="apple-btn touch-target inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" aria-label="Cambiar modo nocturno">
+          <button type="button" id="theme-toggle" class="apple-btn touch-target inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10" aria-label="Cambiar modo nocturno">
             <span id="theme-icon" class="theme-icon-spin inline-flex items-center"></span>
             <span id="theme-label" class="hidden xl:inline text-micro">Modo nocturno</span>
           </button>
@@ -139,54 +139,66 @@
 
         <!-- Inline Updates Trigger Pill + Designer Trigger + Currency Switcher -->
         <div class="flex items-center gap-2 flex-wrap shrink-0 max-w-full">
-          <button type="button" id="btn-open-designer" class="glass-button-primary touch-target rounded-full px-3.5 py-1.5 shrink-0" title="Agregar destinos, editar precios y horarios (E)">
+          <button type="button" id="btn-open-designer" class="glass-button-primary touch-target-row rounded-full px-3.5 py-2 sm:py-1.5 shrink-0" title="Agregar destinos, editar precios y horarios (E)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Destino / Diseñar</span>
           </button>
 
-          <button type="button" id="btn-currency-toggle" class="glass-button touch-target rounded-full px-3 py-1.5 shrink-0 tabular-nums" title="Cambiar moneda entre Euros (EUR) y Pesos Mexicanos (MXN)">
+          <button type="button" id="btn-currency-toggle" class="glass-button touch-target-row rounded-full px-3 py-2 sm:py-1.5 shrink-0 tabular-nums" title="Cambiar moneda entre Euros (EUR) y Pesos Mexicanos (MXN)">
             € EUR
           </button>
 
-          <button type="button" id="toggle-updates-btn" aria-expanded="false" aria-controls="updates-drawer" class="glass-button touch-target rounded-full px-3 py-1.5 max-w-full md:max-w-[300px] shrink-0 text-left font-medium">
-            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-status-success shrink-0 transition-colors" aria-hidden="true"></span>
-            <span id="latest-update-text" class="text-micro font-medium text-ink-secondary truncate">Cargando historial...</span>
-            <span id="db-status-pill" class="hidden glass-badge glass-badge-warning px-1.5 py-0.5 shrink-0">Sin BD</span>
-            <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <button type="button" id="toggle-updates-btn" aria-expanded="false" aria-controls="updates-drawer" class="glass-button touch-target-row rounded-full px-3 py-2 sm:py-1.5 w-full sm:w-auto sm:max-w-[300px] shrink-0 text-left font-medium justify-between sm:justify-start">
+            <span class="flex items-center gap-2 min-w-0">
+              <span id="db-status-dot" class="w-2 h-2 rounded-full bg-status-success shrink-0 transition-colors" aria-hidden="true"></span>
+              <span id="latest-update-text" class="text-micro font-medium text-ink-secondary truncate">Cargando historial...</span>
+            </span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span id="db-status-pill" class="hidden glass-badge glass-badge-warning px-1.5 py-0.5 shrink-0">Sin BD</span>
+              <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
           </button>
         </div>
       </div>
 
-      <!-- Row 2: Unified Interactive Telemetry Rail (Zero orphan cards) -->
-      <div class="relative glass-card rounded-ui-lg overflow-hidden">
-        <div class="overflow-x-auto custom-scroll snap-x snap-mandatory pr-5 sm:pr-0">
-          <div class="grid grid-flow-col auto-cols-max sm:grid-flow-row sm:grid-cols-5 divide-x divide-black/5 dark:divide-white/10">
-            <button type="button" data-kpi-action="days" class="apple-btn touch-target snap-start px-3 py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Ver desglose por días (16)">
-              <div class="text-micro uppercase tracking-wider text-ink-muted font-semibold">Duración</div>
-              <div class="text-caption sm:text-body font-semibold tabular-nums text-ink-primary" id="kpi-nights">14 noches</div>
-            </button>
-            <button type="button" data-kpi-action="train" class="apple-btn touch-target snap-start px-3 py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Filtrar mapa: solo trenes">
-              <div class="text-micro uppercase tracking-wider text-accent font-semibold">Tren</div>
-              <div class="text-caption sm:text-body font-semibold tabular-nums text-ink-primary" id="kpi-trains">5 tramos</div>
-            </button>
-            <button type="button" data-kpi-action="flight" class="apple-btn touch-target snap-start px-3 py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Filtrar mapa: solo vuelos">
-              <div class="text-micro uppercase tracking-wider text-status-warning font-semibold">Vuelos</div>
-              <div class="text-caption sm:text-body font-semibold tabular-nums text-ink-primary" id="kpi-flights">3 directos</div>
-            </button>
-            <button type="button" data-kpi-action="all" class="apple-btn touch-target snap-start px-3 py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Mostrar ruta completa">
-              <div class="text-micro uppercase tracking-wider text-ink-muted font-semibold">Tránsito</div>
-              <div class="text-caption sm:text-body font-semibold tabular-nums text-ink-primary" id="kpi-transit">13 h 28 min</div>
-            </button>
-            <button type="button" data-kpi-action="legs" class="apple-btn touch-target snap-start px-3 py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Ver costos por tramo">
-              <div class="text-micro uppercase tracking-wider text-status-success font-semibold">Presupuesto est.</div>
-              <div class="text-caption sm:text-body font-semibold tabular-nums text-ink-primary" id="kpi-cost">€3,851 – €4,475</div>
-              <div class="text-micro text-ink-secondary truncate tabular-nums" id="kpi-cost-sub">Transp. €1,197 – €1,821 · Hotel €2,654</div>
-            </button>
-          </div>
-        </div>
-        <!-- Subtle mobile scroll indicator fade -->
-        <div class="sm:hidden pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white/80 dark:from-[#18181B]/85 to-transparent flex items-center justify-end pr-1" aria-hidden="true">
-          <svg class="w-3 h-3 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      <!-- Mobile-only full-width context stepper (readable, zero overlap) -->
+      <div class="sm:hidden flex items-center gap-1 glass-card rounded-full p-1">
+        <button type="button" id="mobile-nav-prev" class="apple-btn touch-target w-9 h-9 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" aria-label="Elemento anterior">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" id="mobile-nav-trigger" class="apple-btn touch-target-row flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10">
+          <span id="mobile-nav-dot" class="w-2 h-2 rounded-full bg-status-warning shrink-0" aria-hidden="true"></span>
+          <span id="mobile-nav-context" class="text-caption font-semibold text-ink-primary truncate">Tramo 1 · MAD → MIL</span>
+        </button>
+        <button type="button" id="mobile-nav-next" class="apple-btn touch-target w-9 h-9 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary shrink-0" aria-label="Siguiente elemento">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Row 2: Unified Interactive Telemetry Grid (2x2 + full-width budget on phone; 5-col rail on desktop) -->
+      <div class="glass-card rounded-ui-lg overflow-hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-5">
+          <button type="button" data-kpi-action="days" class="apple-btn touch-target-row px-3 py-2.5 sm:py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition border-b border-r sm:border-b-0 border-black/5 dark:border-white/10" title="Ver desglose por días (16)">
+            <div class="text-micro uppercase tracking-wider text-ink-muted font-semibold">Duración</div>
+            <div class="text-body sm:text-caption md:text-body font-semibold tabular-nums text-ink-primary" id="kpi-nights">14 noches</div>
+          </button>
+          <button type="button" data-kpi-action="train" class="apple-btn touch-target-row px-3 py-2.5 sm:py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition border-b sm:border-b-0 sm:border-r border-black/5 dark:border-white/10" title="Filtrar mapa: solo trenes">
+            <div class="text-micro uppercase tracking-wider text-accent font-semibold">Tren</div>
+            <div class="text-body sm:text-caption md:text-body font-semibold tabular-nums text-ink-primary" id="kpi-trains">5 tramos</div>
+          </button>
+          <button type="button" data-kpi-action="flight" class="apple-btn touch-target-row px-3 py-2.5 sm:py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition border-b border-r sm:border-b-0 border-black/5 dark:border-white/10" title="Filtrar mapa: solo vuelos">
+            <div class="text-micro uppercase tracking-wider text-status-warning font-semibold">Vuelos</div>
+            <div class="text-body sm:text-caption md:text-body font-semibold tabular-nums text-ink-primary" id="kpi-flights">3 directos</div>
+          </button>
+          <button type="button" data-kpi-action="all" class="apple-btn touch-target-row px-3 py-2.5 sm:py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition border-b sm:border-b-0 sm:border-r border-black/5 dark:border-white/10" title="Mostrar ruta completa">
+            <div class="text-micro uppercase tracking-wider text-ink-muted font-semibold">Tránsito</div>
+            <div class="text-body sm:text-caption md:text-body font-semibold tabular-nums text-ink-primary" id="kpi-transit">13 h 28 min</div>
+          </button>
+          <button type="button" data-kpi-action="legs" class="apple-btn touch-target-row col-span-2 sm:col-span-1 px-3 py-2.5 sm:py-2 text-left hover:bg-black/[0.03] dark:hover:bg-white/5 transition" title="Ver costos por tramo">
+            <div class="text-micro uppercase tracking-wider text-status-success font-semibold">Presupuesto est. (5 adultos)</div>
+            <div class="text-body sm:text-caption md:text-body font-semibold tabular-nums text-ink-primary" id="kpi-cost">€3,851 – €4,475</div>
+            <div class="text-micro text-ink-secondary sm:truncate tabular-nums" id="kpi-cost-sub">Transp. €1,197 – €1,821 · Hotel €2,654</div>
+          </button>
         </div>
       </div>
 
@@ -219,32 +231,32 @@
     <section id="map-section" class="scroll-mt-16 lg:col-span-8 flex flex-col glass-panel rounded-ui-xl overflow-hidden">
 
       <!-- Map Toolbar -->
-      <div class="px-4 py-2.5 border-b border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div class="px-3 sm:px-4 py-2.5 border-b border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
         <!-- Sliding Segmented Control: Mode Filters -->
-        <div data-segmented="mode" class="segmented-track flex items-center gap-0.5 flex-wrap" role="group" aria-label="Filtrar por transporte">
-          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-semibold text-ink-primary">Todos (8)</button>
-          <button type="button" data-filter="train" aria-pressed="false" class="filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Trenes (5)</button>
-          <button type="button" data-filter="flight" aria-pressed="false" class="filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Vuelos (3)</button>
+        <div data-segmented="mode" class="segmented-track flex items-center gap-0.5 w-full sm:w-auto justify-between sm:justify-start" role="group" aria-label="Filtrar por transporte">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption font-semibold text-ink-primary whitespace-nowrap">Todos (8)</button>
+          <button type="button" data-filter="train" aria-pressed="false" class="filter-btn apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Trenes (5)</button>
+          <button type="button" data-filter="flight" aria-pressed="false" class="filter-btn apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Vuelos (3)</button>
         </div>
 
-        <!-- Region Zoom Presets -->
-        <div id="map-presets" class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" data-preset="full" aria-pressed="true" class="preset-btn glass-button rounded-full px-3 py-1 text-caption font-semibold bg-accent-solid text-white border-transparent">Ruta completa</button>
-          <button type="button" data-preset="italy" aria-pressed="false" class="preset-btn glass-button rounded-full px-3 py-1 text-caption font-medium">Italia</button>
-          <button type="button" data-preset="campania" aria-pressed="false" class="preset-btn glass-button rounded-full px-3 py-1 text-caption font-medium">Campania</button>
-          <button type="button" data-preset="iberia" aria-pressed="false" class="preset-btn glass-button rounded-full px-3 py-1 text-caption font-medium">Ibérica</button>
+        <!-- Region Zoom Presets (clean horizontal swipe row on mobile) -->
+        <div id="map-presets" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap">
+          <button type="button" data-preset="full" aria-pressed="true" class="preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-semibold bg-accent-solid text-white border-transparent">Ruta completa</button>
+          <button type="button" data-preset="italy" aria-pressed="false" class="preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-medium">Italia</button>
+          <button type="button" data-preset="campania" aria-pressed="false" class="preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-medium">Campania</button>
+          <button type="button" data-preset="iberia" aria-pressed="false" class="preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-medium">Ibérica</button>
         </div>
       </div>
 
       <!-- Map Container -->
-      <div class="relative w-full flex-1 min-h-[440px] lg:min-h-[620px] bg-[#EAF2FB]/60 dark:bg-[#090D16] transition-colors duration-ui">
+      <div class="relative w-full h-[360px] sm:h-[460px] lg:h-auto lg:flex-1 lg:min-h-[600px] bg-[#EAF2FB]/60 dark:bg-[#090D16] transition-colors duration-ui">
         <div id="route-map" class="w-full h-full" aria-label="Mapa interactivo 3D de la ruta europea"></div>
 
         <!-- Loading / Error Banner -->
         <div id="map-status" role="status" aria-live="polite" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center glass-card rounded-none text-body font-medium text-ink-primary">
           <span id="map-status-spinner" class="glass-spinner" aria-hidden="true"></span>
           <span id="map-status-text">Cargando cartografía vectorial 3D de Europa...</span>
-          <button type="button" id="map-retry-btn" class="hidden glass-button-primary touch-target rounded-full px-4 py-1.5">Reintentar</button>
+          <button type="button" id="map-retry-btn" class="hidden glass-button-primary touch-target-row rounded-full px-4 py-2">Reintentar</button>
         </div>
 
         <!-- Hover Tooltip -->
@@ -254,69 +266,66 @@
         <div id="map-pick-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-3.5 py-1.5 flex items-center gap-2 text-caption font-semibold text-ink-primary shadow-glass-float max-w-[calc(100%-24px)]">
           <span class="w-2 h-2 rounded-full bg-accent-solid shrink-0" aria-hidden="true"></span>
           <span class="truncate">Haz clic en el mapa para fijar ubicación</span>
-          <button type="button" id="map-pick-cancel" class="glass-button-danger-solid touch-target px-2.5 py-0.5 rounded-full text-micro shrink-0">Cancelar</button>
+          <button type="button" id="map-pick-cancel" class="glass-button-danger-solid touch-target-row px-2.5 py-1 rounded-full text-micro shrink-0">Cancelar</button>
         </div>
 
-        <!-- Zoom, 3D & Compass Controls -->
-        <div class="absolute top-3 right-3 z-10 flex flex-col gap-0.5 glass-panel rounded-ui-lg p-1">
-          <button type="button" id="zoom-in" class="apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 font-medium text-ink-primary" title="Acercar" aria-label="Acercar mapa">
+        <!-- Zoom, 3D & Compass Controls (compact on mobile so they never crowd map) -->
+        <div class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 flex flex-col gap-0.5 glass-panel rounded-ui-lg p-1">
+          <button type="button" id="zoom-in" class="apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 font-medium text-ink-primary" title="Acercar" aria-label="Acercar mapa">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button type="button" id="zoom-out" class="apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 font-medium text-ink-primary" title="Alejar" aria-label="Alejar mapa">
+          <button type="button" id="zoom-out" class="apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 font-medium text-ink-primary" title="Alejar" aria-label="Alejar mapa">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
           </button>
-          <button type="button" id="zoom-reset" class="apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 text-micro font-semibold tabular-nums text-ink-secondary" title="Restablecer vista" aria-label="Restablecer vista">1:1</button>
+          <button type="button" id="zoom-reset" class="apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 text-micro font-semibold tabular-nums text-ink-secondary" title="Restablecer vista" aria-label="Restablecer vista">1:1</button>
           <div class="h-px bg-black/5 dark:bg-white/10 mx-1 my-0.5" aria-hidden="true"></div>
-          <button type="button" id="map-3d-toggle" aria-pressed="false" class="apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md text-micro font-bold hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary" title="Alternar edificios 3D (Tecla 3)">3D</button>
-          <button type="button" id="map-compass" class="apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 text-ink-secondary" title="Orientar al norte" aria-label="Orientar al norte">
+          <button type="button" id="map-3d-toggle" aria-pressed="false" class="apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md text-micro font-bold hover:bg-black/5 dark:hover:bg-white/10 text-ink-primary" title="Alternar edificios 3D (Tecla 3)">3D</button>
+          <button type="button" id="map-compass" class="apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md hover:bg-black/5 dark:hover:bg-white/10 text-ink-secondary" title="Orientar al norte" aria-label="Orientar al norte">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
           </button>
         </div>
+      </div>
 
-        <!-- Legend -->
-        <div class="absolute bottom-3 left-3 z-10 glass-panel rounded-full px-3.5 py-1.5 text-micro hidden sm:flex flex-wrap items-center gap-3">
+      <!-- Clean Footer Bar: Legend + Step Player (never overlaps map attribution or pins) -->
+      <div class="px-3 sm:px-4 py-2 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-micro">
           <div class="flex items-center gap-1.5">
-            <span class="inline-block w-4 h-0.5 rounded-full bg-accent-solid"></span>
+            <span class="inline-block w-3.5 h-0.5 rounded-full bg-accent-solid"></span>
             <span class="text-ink-primary font-medium">Tren AV</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="inline-block w-4 h-0.5 rounded-full bg-status-success-solid"></span>
+            <span class="inline-block w-3.5 h-0.5 rounded-full bg-status-success-solid"></span>
             <span class="text-ink-primary font-medium">Regional</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="inline-block w-4 border-t-2 border-dashed border-status-warning-solid"></span>
+            <span class="inline-block w-3.5 border-t-2 border-dashed border-status-warning-solid"></span>
             <span class="text-ink-primary font-medium">Vuelo</span>
           </div>
         </div>
 
-        <!-- Step Player Bar -->
-        <div class="absolute bottom-3 right-3 z-10 glass-panel rounded-full px-1.5 py-1 flex items-center gap-1">
-          <button type="button" id="btn-prev" class="apple-btn touch-target px-2.5 py-1 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10">Ant.</button>
-          <button type="button" id="btn-play" class="glass-button-primary touch-target rounded-full px-3 py-1">Recorrer</button>
-          <button type="button" id="btn-next" class="apple-btn touch-target px-2.5 py-1 rounded-full text-caption font-semibold text-ink-primary hover:bg-black/5 dark:hover:bg-white/10">Sig.</button>
+        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-end">
+          <button type="button" id="btn-prev" class="glass-button touch-target-row flex-1 sm:flex-none px-3 py-1.5 rounded-full text-caption font-semibold">Ant.</button>
+          <button type="button" id="btn-play" class="glass-button-primary touch-target-row flex-1 sm:flex-none rounded-full px-3.5 py-1.5">Recorrer</button>
+          <button type="button" id="btn-next" class="glass-button touch-target-row flex-1 sm:flex-none px-3 py-1.5 rounded-full text-caption font-semibold">Sig.</button>
         </div>
       </div>
 
       <!-- Bottom Quick Route Strip -->
-      <div class="px-4 py-2.5 border-t border-black/5 dark:border-white/10 overflow-x-auto custom-scroll">
+      <div class="px-3 sm:px-4 py-2.5 border-t border-black/5 dark:border-white/10 overflow-x-auto no-scrollbar">
         <div id="route-strip" class="flex items-center gap-1.5 min-w-max text-caption"></div>
       </div>
     </section>
 
-    <!-- Right / Mobile Bottom Sheet: Interactive Detail & Leg/Day Breakdown -->
-    <aside id="side-sheet" class="mobile-sheet lg:col-span-4 lg:flex lg:flex-col lg:gap-4">
-      <!-- Mobile Bottom Sheet Drag Handle -->
-      <div id="sheet-handle" class="lg:hidden flex flex-col items-center gap-1 py-1 cursor-grab active:cursor-grabbing select-none shrink-0" role="button" tabindex="0" aria-label="Expandir o contraer panel de detalles">
-        <span class="w-10 h-1 rounded-full bg-black/20 dark:bg-white/25"></span>
-        <span class="text-micro font-semibold uppercase tracking-wider text-ink-muted">Detalle y Ruta · Desliza o toca</span>
-      </div>
+    <!-- Right / Mobile Natural-Flow Detail & Leg/Day Breakdown -->
+    <aside id="side-sheet" class="scroll-mt-16 mobile-sheet lg:col-span-4 lg:flex lg:flex-col lg:gap-4">
+      <div id="sheet-handle" class="hidden" aria-hidden="true"></div>
 
-      <div class="mobile-sheet-body custom-scroll lg:flex lg:flex-col lg:gap-4 lg:flex-1">
-        <!-- Active Selection Card (clean interior glass-card to avoid nested backdrop-filter) -->
-        <div id="detail-card" class="glass-card rounded-ui-xl p-4 shrink-0">
+      <div class="mobile-sheet-body lg:flex lg:flex-col lg:gap-4 lg:flex-1">
+        <!-- Active Selection Card -->
+        <div id="detail-card" class="glass-panel lg:glass-card rounded-ui-xl p-4 shrink-0">
           <div class="flex items-center justify-between gap-2">
             <div class="text-micro font-semibold uppercase tracking-wider text-ink-muted">Detalle de selección</div>
-            <button type="button" id="btn-jump-comment" class="apple-btn touch-target inline-flex items-center gap-1 text-caption font-semibold text-accent hover:opacity-80">
+            <button type="button" id="btn-jump-comment" class="apple-btn touch-target-row inline-flex items-center gap-1 px-2 py-1 rounded-full text-caption font-semibold text-accent hover:bg-accent/10">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               <span>Comentar</span>
             </button>
@@ -324,17 +333,17 @@
           <div id="detail-content" class="mt-2 animate-apple-in"></div>
         </div>
 
-        <!-- Tabbed List: Legs vs Daily Breakdown -->
-        <div class="glass-card rounded-ui-xl flex flex-col overflow-hidden flex-1 min-h-[280px] lg:max-h-[560px]">
+        <!-- Tabbed List: Legs vs Daily Breakdown (natural scroll on mobile, capped on desktop) -->
+        <div id="itinerary-list-card" class="scroll-mt-16 glass-panel lg:glass-card rounded-ui-xl flex flex-col overflow-hidden lg:flex-1 lg:min-h-[280px] lg:max-h-[560px]">
           <div class="px-3.5 py-2.5 border-b border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
-            <div data-segmented="side-tabs" class="segmented-track flex items-center gap-0.5" role="tablist">
-              <button type="button" id="tab-legs" role="tab" aria-selected="true" class="side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-semibold text-ink-primary">Tramos (8)</button>
-              <button type="button" id="tab-days" role="tab" aria-selected="false" class="side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Por días (16)</button>
+            <div data-segmented="side-tabs" class="segmented-track flex items-center gap-0.5 flex-1 sm:flex-none" role="tablist">
+              <button type="button" id="tab-legs" role="tab" aria-selected="true" class="side-tab apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption font-semibold text-ink-primary whitespace-nowrap">Tramos (8)</button>
+              <button type="button" id="tab-days" role="tab" aria-selected="false" class="side-tab apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Por días (16)</button>
             </div>
-            <span class="text-micro text-ink-muted">Clic para desplegar</span>
+            <span class="hidden sm:inline text-micro text-ink-muted">Clic para desplegar</span>
           </div>
-          <div id="legs-list" class="overflow-y-auto custom-scroll p-2 space-y-1"></div>
-          <div id="days-list" class="hidden overflow-y-auto custom-scroll p-2 space-y-1.5"></div>
+          <div id="legs-list" class="lg:overflow-y-auto custom-scroll p-2 space-y-1"></div>
+          <div id="days-list" class="hidden lg:overflow-y-auto custom-scroll p-2 space-y-1.5"></div>
         </div>
       </div>
     </aside>
@@ -346,17 +355,19 @@
           <h2 class="text-heading font-semibold tracking-[-0.015em] text-ink-primary">Comentarios y Revisión</h2>
           <p class="text-caption text-ink-secondary">Selecciona un día, tramo o parada en el mapa para comentar en contexto, o deja una nota general.</p>
         </div>
-        <div data-segmented="comments" class="segmented-track flex items-center gap-0.5 flex-wrap" role="group" aria-label="Filtrar comentarios">
-          <button type="button" data-comment-filter="all" aria-pressed="true" class="comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-semibold text-ink-primary">Todos (<span id="count-all">0</span>)</button>
-          <button type="button" data-comment-filter="open" aria-pressed="false" class="comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Abiertos (<span id="count-open">0</span>)</button>
-          <button type="button" data-comment-filter="resolved" aria-pressed="false" class="comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Resueltos (<span id="count-resolved">0</span>)</button>
-          <button type="button" data-comment-filter="current" aria-pressed="false" class="comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary">Actual (<span id="count-current">0</span>)</button>
+        <div class="overflow-x-auto no-scrollbar max-w-full">
+          <div data-segmented="comments" class="segmented-track flex items-center gap-0.5 w-max sm:w-auto" role="group" aria-label="Filtrar comentarios">
+            <button type="button" data-comment-filter="all" aria-pressed="true" class="comment-filter-btn apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-semibold text-ink-primary whitespace-nowrap">Todos (<span id="count-all">0</span>)</button>
+            <button type="button" data-comment-filter="open" aria-pressed="false" class="comment-filter-btn apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Abiertos (<span id="count-open">0</span>)</button>
+            <button type="button" data-comment-filter="resolved" aria-pressed="false" class="comment-filter-btn apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Resueltos (<span id="count-resolved">0</span>)</button>
+            <button type="button" data-comment-filter="current" aria-pressed="false" class="comment-filter-btn apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Actual (<span id="count-current">0</span>)</button>
+          </div>
         </div>
       </div>
 
-      <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         <!-- Comment Form -->
-        <form id="comment-form" class="lg:col-span-4 glass-card p-4 flex flex-col gap-3 self-start">
+        <form id="comment-form" class="lg:col-span-4 glass-card p-3.5 sm:p-4 flex flex-col gap-3 self-start">
           <div>
             <label for="comment-author" class="block text-caption font-semibold text-ink-primary mb-1">Tu nombre</label>
             <input type="text" id="comment-author" maxlength="80" required placeholder="Ej. César" class="glass-input" />
@@ -365,7 +376,7 @@
           <div>
             <div class="flex items-center justify-between mb-1 gap-2">
               <span class="text-caption font-semibold text-ink-primary">Contexto</span>
-              <button type="button" id="toggle-general-context" class="touch-target text-micro font-semibold text-accent hover:opacity-80">
+              <button type="button" id="toggle-general-context" class="touch-target-row px-2 py-0.5 text-micro font-semibold text-accent hover:opacity-80">
                 Cambiar a General
               </button>
             </div>
@@ -383,7 +394,7 @@
             </div>
           </div>
 
-          <button type="submit" id="comment-submit-btn" class="glass-button-primary touch-target w-full py-2.5 px-4 rounded-full">
+          <button type="submit" id="comment-submit-btn" class="glass-button-primary touch-target-row w-full py-2.5 px-4 rounded-full">
             Publicar comentario
           </button>
         </form>
@@ -393,38 +404,38 @@
           <div id="comments-empty" class="hidden glass-empty-state p-8">
             <span>No hay comentarios para este filtro todavía.</span>
           </div>
-          <div id="comments-list" class="space-y-2.5 max-h-[460px] overflow-y-auto custom-scroll pr-1"></div>
+          <div id="comments-list" class="space-y-2.5 lg:max-h-[460px] lg:overflow-y-auto custom-scroll pr-1"></div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Trip Designer Studio Modal -->
-  <div id="trip-designer-modal" class="hidden glass-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="designer-title">
-    <div class="palette-dialog rounded-ui-xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-apple-in">
+  <!-- Trip Designer Studio Modal (full-screen sheet on phones) -->
+  <div id="trip-designer-modal" class="hidden glass-backdrop fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="designer-title">
+    <div class="palette-dialog rounded-none sm:rounded-ui-xl max-w-5xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden animate-apple-in">
       <!-- Modal Header -->
-      <div class="px-4 sm:px-5 py-3.5 border-b border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="min-w-0">
-          <h3 id="designer-title" class="text-heading font-semibold tracking-[-0.015em] text-ink-primary">Diseñador del Viaje</h3>
-          <p class="text-micro text-ink-secondary">Destinos, tramos, tarifas en € y bloques horarios 24h con actualización instantánea</p>
+      <div class="px-4 sm:px-5 py-3 border-b border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <h3 id="designer-title" class="text-heading font-semibold tracking-[-0.015em] text-ink-primary truncate">Diseñador del Viaje</h3>
+            <p class="hidden sm:block text-micro text-ink-secondary">Destinos, tramos, tarifas en € y bloques horarios 24h con actualización instantánea</p>
+          </div>
+          <button type="button" id="designer-close" class="glass-button touch-target w-9 h-9 sm:w-8 sm:h-8 p-0 flex items-center justify-center rounded-full text-caption font-bold text-ink-secondary shrink-0 sm:order-last" aria-label="Cerrar diseñador">✕</button>
         </div>
 
-        <div class="flex items-center gap-2 max-w-full min-w-0">
-          <div class="overflow-x-auto max-w-full min-w-0 custom-scroll">
-            <div data-segmented="designer-tabs" class="segmented-track flex items-center gap-0.5 w-max" role="tablist">
-              <button type="button" data-designer-tab="stops" role="tab" aria-selected="true" class="designer-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-semibold text-ink-primary whitespace-nowrap">Destinos</button>
-              <button type="button" data-designer-tab="legs" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Tramos y Precios</button>
-              <button type="button" data-designer-tab="schedule" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Horarios 24h</button>
-              <button type="button" data-designer-tab="budget" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target px-3 py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Presupuesto</button>
-            </div>
+        <div class="overflow-x-auto no-scrollbar max-w-full min-w-0">
+          <div data-segmented="designer-tabs" class="segmented-track flex items-center gap-0.5 w-max" role="tablist">
+            <button type="button" data-designer-tab="stops" role="tab" aria-selected="true" class="designer-tab apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-semibold text-ink-primary whitespace-nowrap">Destinos</button>
+            <button type="button" data-designer-tab="legs" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Tramos y Precios</button>
+            <button type="button" data-designer-tab="schedule" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Horarios 24h</button>
+            <button type="button" data-designer-tab="budget" role="tab" aria-selected="false" class="designer-tab apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption font-medium text-ink-secondary whitespace-nowrap">Presupuesto</button>
           </div>
-          <button type="button" id="designer-close" class="glass-button touch-target w-8 h-8 p-0 flex items-center justify-center rounded-full text-caption font-bold text-ink-secondary shrink-0" aria-label="Cerrar diseñador">✕</button>
         </div>
       </div>
 
-      <!-- Live Trip Budget Bar -->
-      <div id="designer-budget-bar" class="px-4 sm:px-5 py-2 border-b border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 text-micro"></div>
+      <!-- Live Trip Budget Bar (single swipe row on phones) -->
+      <div id="designer-budget-bar" class="px-4 sm:px-5 py-2 border-b border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-between text-micro"></div>
 
       <!-- Unsaved Changes Confirmation Strip -->
       <div id="designer-dirty-bar" class="hidden px-4 sm:px-5 py-2 border-b border-status-warning/25 bg-status-warning/10 flex flex-wrap items-center justify-between gap-2 text-caption">
@@ -439,33 +450,33 @@
       <div id="designer-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5"></div>
 
       <!-- Modal Footer -->
-      <div class="px-4 sm:px-5 py-3 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" id="designer-undo-btn" disabled class="glass-button touch-target" title="Deshacer último cambio (⌘Z / Ctrl+Z)">
+      <div class="px-3.5 sm:px-5 py-2.5 sm:py-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] sm:pb-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap">
+          <button type="button" id="designer-undo-btn" disabled class="glass-button touch-target-row shrink-0 whitespace-nowrap" title="Deshacer último cambio (⌘Z / Ctrl+Z)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             <span>Deshacer</span>
           </button>
-          <button type="button" id="designer-export-btn" class="glass-button touch-target">
+          <button type="button" id="designer-export-btn" class="glass-button touch-target-row shrink-0 whitespace-nowrap">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Exportar JSON</span>
+            <span>Exportar</span>
           </button>
-          <button type="button" id="designer-import-btn" class="glass-button touch-target">
-            <span>Importar JSON</span>
+          <button type="button" id="designer-import-btn" class="glass-button touch-target-row shrink-0 whitespace-nowrap">
+            <span>Importar</span>
           </button>
           <input type="file" id="designer-import-input" accept="application/json,.json" class="hidden" />
-          <button type="button" id="designer-print-btn" class="glass-button touch-target" title="Imprimir o guardar como PDF">
-            <span>Imprimir / PDF</span>
+          <button type="button" id="designer-print-btn" class="glass-button touch-target-row shrink-0 whitespace-nowrap" title="Imprimir o guardar como PDF">
+            <span>PDF</span>
           </button>
-          <div id="designer-reset-wrap"></div>
+          <div id="designer-reset-wrap" class="shrink-0"></div>
         </div>
 
-        <button type="button" id="designer-footer-close" class="apple-btn touch-target px-4 py-1.5 rounded-ui-md text-caption font-semibold bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-[#1D1D1F]">Listo</button>
+        <button type="button" id="designer-footer-close" class="apple-btn touch-target-row w-full sm:w-auto px-4 py-2 sm:py-1.5 rounded-ui-md text-caption font-semibold bg-[#1D1D1F] dark:bg-accent-solid text-white">Listo</button>
       </div>
     </div>
   </div>
 
   <!-- Spotlight Command Palette -->
-  <div id="command-palette" class="hidden glass-backdrop fixed inset-0 z-50 flex items-start justify-center pt-[12vh] p-4" role="dialog" aria-modal="true" aria-label="Búsqueda rápida del itinerario">
+  <div id="command-palette" class="hidden glass-backdrop fixed inset-0 z-50 flex items-start justify-center pt-3 sm:pt-[12vh] p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Búsqueda rápida del itinerario">
     <div class="palette-dialog rounded-ui-xl max-w-xl w-full overflow-hidden">
       <div class="flex items-center gap-2.5 px-4 py-3 border-b border-black/5 dark:border-white/10">
         <svg class="w-4 h-4 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -523,6 +534,33 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Bottom Navigation Bar (< 1024px) -->
+  <nav id="mobile-bottom-nav" class="lg:hidden mobile-bottom-nav" aria-label="Navegación móvil">
+    <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+      <button type="button" data-mobile-nav="map" aria-current="true" class="mobile-nav-item">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+        <span>Mapa</span>
+      </button>
+      <button type="button" data-mobile-nav="legs" aria-current="false" class="mobile-nav-item">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+        <span>Tramos</span>
+      </button>
+      <button type="button" data-mobile-nav="days" aria-current="false" class="mobile-nav-item">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Días</span>
+      </button>
+      <button type="button" data-mobile-nav="comments" aria-current="false" class="mobile-nav-item">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Notas</span>
+        <span id="mobile-open-count" class="hidden absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-accent-solid text-white text-[10px] font-bold leading-4 text-center tabular-nums">0</span>
+      </button>
+      <button type="button" data-mobile-nav="designer" aria-current="false" class="mobile-nav-item">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Diseñar</span>
+      </button>
+    </div>
+  </nav>
 
   <script type="module" src="/js/main.js"></script>
 </body>

@@ -125,6 +125,11 @@ export function createCommentsController({ state, store, onCountsChanged, onFocu
     if (countResolved) countResolved.textContent = String(resolvedCount);
     if (countCurrent) countCurrent.textContent = String(currentCount);
     if (headerOpen) headerOpen.textContent = String(openCount);
+    const mobileOpen = document.getElementById('mobile-open-count');
+    if (mobileOpen) {
+      mobileOpen.textContent = String(openCount);
+      mobileOpen.classList.toggle('hidden', openCount <= 0);
+    }
 
     if (onCountsChanged) onCountsChanged();
   }

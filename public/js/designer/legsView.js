@@ -52,7 +52,7 @@ export function renderLegsTab(ctx) {
   leftCol.appendChild(leftHdr);
 
   const listEl = document.createElement('div');
-  listEl.className = 'space-y-1.5 max-h-[52vh] overflow-y-auto custom-scroll pr-1';
+  listEl.className = 'space-y-1.5 lg:max-h-[52vh] lg:overflow-y-auto custom-scroll pr-1';
 
   legs.forEach(leg => {
     const fromStop = store.getStopById(leg.from);
@@ -62,7 +62,7 @@ export function renderLegsTab(ctx) {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `touch-target w-full text-left p-2.5 rounded-ui-lg transition border ${
+    btn.className = `touch-target-row w-full text-left p-2.5 rounded-ui-lg transition border ${
       selected
         ? 'bg-accent/10 border-accent/40'
         : 'glass-card border-transparent hover:bg-black/[0.03] dark:hover:bg-white/5'

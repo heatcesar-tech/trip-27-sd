@@ -316,7 +316,7 @@ export function renderScheduleTab(ctx) {
 
   // Block list
   const blockList = document.createElement('div');
-  blockList.className = 'space-y-2 max-h-[38vh] overflow-y-auto custom-scroll pr-1';
+  blockList.className = 'space-y-2 lg:max-h-[38vh] lg:overflow-y-auto custom-scroll pr-1';
 
   day.timeline.forEach((blk, idx) => {
     const hasOverlap = overlapIndices.has(idx);

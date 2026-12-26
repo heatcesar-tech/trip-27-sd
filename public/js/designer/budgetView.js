@@ -13,7 +13,7 @@ export function renderBudgetBar(budgetBarEl, store) {
   const m = store.computeMetrics();
 
   const left = document.createElement('div');
-  left.className = 'flex flex-wrap items-center gap-2 text-ink-secondary';
+  left.className = 'flex items-center gap-2 shrink-0 sm:flex-wrap text-ink-secondary';
 
   const pill = (label, val, colorCls) => {
     const span = document.createElement('span');
@@ -35,7 +35,7 @@ export function renderBudgetBar(budgetBarEl, store) {
   left.appendChild(pill(`÷ ${m.travelers}`, m.perPersonLabel, 'text-accent'));
 
   const right = document.createElement('div');
-  right.className = 'inline-flex items-center gap-1.5 font-semibold tabular-nums text-ink-primary';
+  right.className = 'inline-flex items-center gap-1.5 shrink-0 font-semibold tabular-nums text-ink-primary';
   const totLbl = document.createElement('span');
   totLbl.className = 'text-ink-muted font-medium';
   totLbl.textContent = `Total (${m.currency}):`;
@@ -230,7 +230,7 @@ export function renderBudgetTab(ctx) {
   rightCol.appendChild(cityHdr);
 
   const cityList = document.createElement('div');
-  cityList.className = 'space-y-1.5 max-h-[32vh] overflow-y-auto custom-scroll pr-1';
+  cityList.className = 'space-y-1.5 lg:max-h-[32vh] lg:overflow-y-auto custom-scroll pr-1';
   m.cityBreakdown.forEach(c => {
     const row = document.createElement('div');
     row.className = 'px-3 py-2 rounded-ui-md bg-black/[0.025] dark:bg-white/[0.04] border border-black/5 dark:border-white/10 flex items-center justify-between gap-2 text-caption';

@@ -377,118 +377,20 @@ export function initScrollSpy() {
   }
 }
 
-// ---------------- Mobile Draggable Bottom Sheet (< 1024px) ----------------
+// ---------------- Mobile Section Scroll Helper (< 1024px) ----------------
 export function initBottomSheet() {
   const sheet = document.getElementById('side-sheet');
-  const handle = document.getElementById('sheet-handle');
-  if (!sheet || !handle) return;
-
-  const SNAPS = ['collapsed', 'half', 'full'];
-  let currentSnapIndex = 0;
-
   function isMobileLayout() {
     return window.innerWidth < 1024;
   }
-
-  function snapOffsetPx(snapName) {
-    const sheetHeight = sheet.offsetHeight || Math.round(window.innerHeight * 0.78);
-    if (snapName === 'full') return 0;
-    if (snapName === 'half') return Math.round(sheetHeight * 0.44);
-    return Math.max(0, sheetHeight - 122);
-  }
-
-  function applySnap(snapIndex, animate = true) {
-    currentSnapIndex = Math.max(0, Math.min(SNAPS.length - 1, snapIndex));
-    if (!isMobileLayout()) {
-      sheet.style.removeProperty('--sheet-translate');
-      sheet.classList.remove('dragging');
-      return;
-    }
-    if (!animate) sheet.classList.add('dragging');
-    const offset = snapOffsetPx(SNAPS[currentSnapIndex]);
-    sheet.style.setProperty('--sheet-translate', `${offset}px`);
-    sheet.dataset.sheetState = SNAPS[currentSnapIndex];
-    handle.setAttribute('aria-expanded', currentSnapIndex > 0 ? 'true' : 'false');
-    if (!animate) {
-      requestAnimationFrame(() => sheet.classList.remove('dragging'));
-    }
-  }
-
-  let dragStartY = null;
-  let dragStartOffset = 0;
-  let moved = false;
-
-  handle.addEventListener('keydown', (e) => {
-    if (!isMobileLayout()) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      applySnap((currentSnapIndex + 1) % SNAPS.length, true);
-    }
-  });
-
-  handle.addEventListener('pointerdown', (e) => {
-    if (!isMobileLayout()) return;
-    dragStartY = e.clientY;
-    dragStartOffset = snapOffsetPx(SNAPS[currentSnapIndex]);
-    moved = false;
-    sheet.classList.add('dragging');
-    if (handle.setPointerCapture) {
-      try { handle.setPointerCapture(e.pointerId); } catch {}
-    }
-  });
-
-  handle.addEventListener('pointermove', (e) => {
-    if (dragStartY === null || !isMobileLayout()) return;
-    const dy = e.clientY - dragStartY;
-    if (Math.abs(dy) > 4) moved = true;
-    const maxOffset = snapOffsetPx('collapsed');
-    const clamped = Math.max(0, Math.min(maxOffset, dragStartOffset + dy));
-    sheet.style.setProperty('--sheet-translate', `${clamped}px`);
-  });
-
-  function finishDrag(e) {
-    if (dragStartY === null) return;
-    const dy = e.clientY - dragStartY;
-    const endOffset = snapOffsetPx(SNAPS[currentSnapIndex]) + dy;
-    dragStartY = null;
-    sheet.classList.remove('dragging');
-
-    if (!moved) {
-      applySnap((currentSnapIndex + 1) % SNAPS.length, true);
-      return;
-    }
-
-    let bestIndex = 0;
-    let bestDist = Infinity;
-    SNAPS.forEach((name, idx) => {
-      const dist = Math.abs(endOffset - snapOffsetPx(name));
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIndex = idx;
-      }
-    });
-    applySnap(bestIndex, true);
-  }
-
-  handle.addEventListener('pointerup', finishDrag);
-  handle.addEventListener('pointercancel', finishDrag);
-
-  window.addEventListener('resize', () => {
-    applySnap(currentSnapIndex, false);
-  });
-
-  applySnap(0, false);
-
   return {
     expandToHalf() {
-      if (isMobileLayout() && currentSnapIndex === 0) {
-        applySnap(1, true);
+      if (isMobileLayout() && sheet) {
+        sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     },
     collapse() {
-      if (isMobileLayout()) {
-        applySnap(0, true);
-      }
+      // No-op: mobile uses natural document flow instead of overlapping fixed sheet
     }
   };
 }

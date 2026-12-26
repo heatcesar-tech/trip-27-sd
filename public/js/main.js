@@ -115,8 +115,8 @@ function renderMapPresets() {
       const isActive = b.dataset.preset === activeMapPreset;
       b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       b.className = isActive
-        ? 'preset-btn glass-button touch-target rounded-full px-3 py-1 text-caption font-semibold bg-accent-solid hover:bg-accent-solid-hover text-white border-transparent'
-        : 'preset-btn glass-button touch-target rounded-full px-3 py-1 text-caption font-medium';
+        ? 'preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-semibold bg-accent-solid hover:bg-accent-solid-hover text-white border-transparent'
+        : 'preset-btn glass-button touch-target-row shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-caption font-medium';
     });
   };
 
@@ -212,7 +212,7 @@ function sync3DButton() {
   const mapBtn = document.getElementById('map-3d-toggle');
   if (mapBtn) {
     mapBtn.setAttribute('aria-pressed', state.is3D ? 'true' : 'false');
-    mapBtn.className = `apple-btn touch-target w-8 h-8 flex items-center justify-center rounded-ui-md text-micro font-bold transition ${
+    mapBtn.className = `apple-btn w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-ui-md text-micro font-bold transition ${
       state.is3D ? activeCls : inactiveCls
     }`;
   }
@@ -220,7 +220,7 @@ function sync3DButton() {
   const navBtn = document.getElementById('nav-3d');
   if (navBtn) {
     navBtn.setAttribute('aria-pressed', state.is3D ? 'true' : 'false');
-    navBtn.className = `apple-btn touch-target hidden sm:inline-flex px-2.5 py-1 rounded-full text-micro font-bold transition ${
+    navBtn.className = `apple-btn hidden sm:inline-flex px-2.5 py-1 rounded-full text-micro font-bold transition ${
       state.is3D ? activeCls : inactiveCls
     }`;
   }
@@ -228,6 +228,9 @@ function sync3DButton() {
 
 function syncNavbarContext() {
   const dot = document.getElementById('nav-context-dot');
+  const mobileDot = document.getElementById('mobile-nav-dot');
+  const mobileCtx = document.getElementById('mobile-nav-context');
+  const desktopCtx = document.getElementById('nav-active-context');
   const progress = document.getElementById('nav-progress-fill');
   const trip = store.getTrip();
 
@@ -255,6 +258,8 @@ function syncNavbarContext() {
   }
 
   if (dot) dot.style.backgroundColor = color;
+  if (mobileDot) mobileDot.style.backgroundColor = color;
+  if (mobileCtx && desktopCtx) mobileCtx.textContent = desktopCtx.textContent;
   if (progress) progress.style.width = `${pct}%`;
 }
 
@@ -309,10 +314,10 @@ function syncSideTabUI(tabName) {
   tabLegs.setAttribute('aria-selected', isLegs ? 'true' : 'false');
   tabDays.setAttribute('aria-selected', !isLegs ? 'true' : 'false');
 
-  tabLegs.className = `side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+  tabLegs.className = `side-tab apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption whitespace-nowrap ${
     isLegs ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
   }`;
-  tabDays.className = `side-tab apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+  tabDays.className = `side-tab apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption whitespace-nowrap ${
     !isLegs ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
   }`;
 
@@ -636,6 +641,49 @@ document.getElementById('nav-search')?.addEventListener('click', () => paletteCt
 document.getElementById('nav-active-trigger')?.addEventListener('click', () => paletteCtrl.open());
 document.getElementById('nav-prev')?.addEventListener('click', () => stepActiveElement(-1));
 document.getElementById('nav-next')?.addEventListener('click', () => stepActiveElement(1));
+document.getElementById('mobile-nav-prev')?.addEventListener('click', () => stepActiveElement(-1));
+document.getElementById('mobile-nav-next')?.addEventListener('click', () => stepActiveElement(1));
+document.getElementById('mobile-nav-trigger')?.addEventListener('click', () => paletteCtrl.open());
+
+// Mobile bottom navigation bar (< 1024px)
+function setActiveMobileNav(key) {
+  document.querySelectorAll('[data-mobile-nav]').forEach(el => {
+    el.setAttribute('aria-current', el.dataset.mobileNav === key ? 'true' : 'false');
+  });
+}
+
+document.querySelectorAll('[data-mobile-nav]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.mobileNav;
+    if (key === 'map') {
+      setActiveMobileNav('map');
+      document.getElementById('map-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (key === 'legs') {
+      syncSideTabUI('legs');
+      setActiveMobileNav('legs');
+      document.getElementById('itinerary-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (key === 'days') {
+      syncSideTabUI('days');
+      setActiveMobileNav('days');
+      document.getElementById('itinerary-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (key === 'comments') {
+      setActiveMobileNav('comments');
+      document.getElementById('comments-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (key === 'designer') {
+      designerCtrl.open('stops');
+    }
+  });
+});
+
+// Keep mobile context text synced whenever desktop context label changes
+const desktopCtxEl = document.getElementById('nav-active-context');
+if (desktopCtxEl && typeof MutationObserver !== 'undefined') {
+  const ctxObserver = new MutationObserver(() => {
+    const mCtx = document.getElementById('mobile-nav-context');
+    if (mCtx) mCtx.textContent = desktopCtxEl.textContent;
+  });
+  ctxObserver.observe(desktopCtxEl, { childList: true, characterData: true, subtree: true });
+}
 document.getElementById('nav-play')?.addEventListener('click', () => mapCtrl.togglePlayback());
 document.getElementById('nav-designer')?.addEventListener('click', () => designerCtrl.open('stops'));
 document.getElementById('btn-open-designer')?.addEventListener('click', () => designerCtrl.open('stops', 'new'));
@@ -662,7 +710,7 @@ function applyTransportFilter(filterName) {
   filterBtns.forEach(b => {
     const active = b.dataset.filter === state.filter;
     b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    b.className = `filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+    b.className = `filter-btn apple-btn touch-target-row flex-1 sm:flex-none px-3 py-1.5 sm:py-1 rounded-full text-caption whitespace-nowrap ${
       active ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
     }`;
   });
@@ -742,7 +790,7 @@ document.querySelectorAll('.comment-filter-btn').forEach(btn => {
     document.querySelectorAll('.comment-filter-btn').forEach(b => {
       const active = b.dataset.commentFilter === state.commentFilter;
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.className = `comment-filter-btn apple-btn touch-target px-3 py-1 rounded-full text-caption ${
+      b.className = `comment-filter-btn apple-btn touch-target-row px-3 py-1.5 sm:py-1 rounded-full text-caption whitespace-nowrap ${
         active ? 'font-semibold text-ink-primary' : 'font-medium text-ink-secondary'
       }`;
     });

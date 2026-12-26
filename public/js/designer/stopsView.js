@@ -54,7 +54,7 @@ export function renderStopsTab(ctx) {
   leftCol.appendChild(leftHdr);
 
   const listEl = document.createElement('div');
-  listEl.className = 'space-y-1.5 max-h-[52vh] overflow-y-auto custom-scroll pr-1';
+  listEl.className = 'space-y-1.5 lg:max-h-[52vh] lg:overflow-y-auto custom-scroll pr-1';
 
   stops.forEach((stop, idx) => {
     const selected = ui.stopMode === 'edit' && ui.editingStopId === stop.id;
@@ -111,7 +111,7 @@ export function renderStopsTab(ctx) {
     upBtn.disabled = idx === 0;
     upBtn.title = 'Subir orden';
     upBtn.setAttribute('aria-label', `Subir orden de ${stop.name}`);
-    upBtn.className = 'glass-button touch-target w-7 h-7 p-0 rounded-ui-sm text-micro font-bold';
+    upBtn.className = 'glass-button w-8 h-8 p-0 rounded-ui-sm text-micro font-bold';
     upBtn.textContent = '↑';
     upBtn.addEventListener('click', async () => {
       const res = await store.moveDestination(stop.id, -1);
@@ -127,7 +127,7 @@ export function renderStopsTab(ctx) {
     downBtn.disabled = idx === stops.length - 1;
     downBtn.title = 'Bajar orden';
     downBtn.setAttribute('aria-label', `Bajar orden de ${stop.name}`);
-    downBtn.className = 'glass-button touch-target w-7 h-7 p-0 rounded-ui-sm text-micro font-bold';
+    downBtn.className = 'glass-button w-8 h-8 p-0 rounded-ui-sm text-micro font-bold';
     downBtn.textContent = '↓';
     downBtn.addEventListener('click', async () => {
       const res = await store.moveDestination(stop.id, 1);

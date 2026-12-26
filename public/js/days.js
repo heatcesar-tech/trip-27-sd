@@ -129,7 +129,7 @@ export function renderDetailPanel(state, store, onEditAction) {
     h3.textContent = `${fromStop.name} → ${toStop.name}`;
 
     const grid = document.createElement('div');
-    grid.className = 'grid grid-cols-3 gap-2 mt-3';
+    grid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3';
     [
       ['En ruta', leg.transitTime, false],
       ['Puerta a puerta', leg.doorToDoor, false],
@@ -137,8 +137,8 @@ export function renderDetailPanel(state, store, onEditAction) {
     ].forEach(([lbl, val, isCost]) => {
       const box = document.createElement('div');
       box.className = isCost
-        ? 'glass-card rounded-ui-md p-2 border-status-success/25'
-        : 'glass-card rounded-ui-md p-2';
+        ? 'glass-card rounded-ui-md p-2.5 sm:p-2 col-span-2 sm:col-span-1 border-status-success/25'
+        : 'glass-card rounded-ui-md p-2.5 sm:p-2';
       const l = document.createElement('div');
       l.className = isCost
         ? 'text-micro text-status-success font-medium'
@@ -290,14 +290,14 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
       onEditLeg ? 'pr-1' : ''
     } ${
       isActive
-        ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-glass-card'
+        ? 'bg-[#1D1D1F] text-white dark:bg-accent-solid dark:text-white shadow-glass-card'
         : 'hover:bg-black/[0.04] dark:hover:bg-white/5 text-ink-primary'
     }`;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.legId = leg.id;
-    btn.className = 'leg-item apple-btn flex-1 min-w-0 text-left px-3 py-2.5 rounded-ui-md flex items-start justify-between gap-2';
+    btn.className = 'leg-item apple-btn touch-target-row flex-1 min-w-0 text-left px-3 py-2.5 rounded-ui-md flex items-start justify-between gap-2';
 
     const left = document.createElement('div');
     left.className = 'min-w-0';
@@ -306,14 +306,14 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
     top.className = 'flex items-center gap-1.5 flex-wrap';
 
     const dot = document.createElement('span');
-    dot.className = `w-2 h-2 rounded-full shrink-0 ${dotColor}`;
+    dot.className = `w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-white' : dotColor}`;
 
     const title = document.createElement('span');
     title.className = 'text-caption font-bold truncate';
     title.textContent = `${leg.index}. ${fromStop.short} → ${toStop.short}`;
 
     const dateEl = document.createElement('span');
-    dateEl.className = `text-micro ${isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'}`;
+    dateEl.className = `text-micro ${isActive ? 'text-white/85' : 'text-ink-secondary'}`;
     dateEl.textContent = leg.date;
 
     top.appendChild(dot);
@@ -323,7 +323,7 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
     if (openCount > 0) {
       const badge = document.createElement('span');
       badge.className = isActive
-        ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-accent-solid text-white'
+        ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-white/20 text-white'
         : 'glass-badge glass-badge-accent px-1.5 py-0.5 font-bold';
       badge.appendChild(createIconEl('comment', 'w-2.5 h-2.5'));
       const countText = document.createElement('span');
@@ -334,7 +334,7 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
 
     const modeEl = document.createElement('div');
     modeEl.className = `text-micro mt-0.5 truncate ${
-      isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'
+      isActive ? 'text-white/85' : 'text-ink-secondary'
     }`;
     modeEl.textContent = leg.modeLabel;
 
@@ -350,7 +350,7 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
 
     const costEl = document.createElement('div');
     costEl.className = `text-micro font-semibold tabular-nums ${
-      isActive ? 'text-[#4ADE80] dark:text-[#1A7F37]' : 'text-status-success'
+      isActive ? 'text-[#86EFAC] dark:text-white' : 'text-status-success'
     }`;
     costEl.textContent = store.formatMoneyRange(leg.costMin, leg.costMax);
 
@@ -366,9 +366,9 @@ export function renderLegsList(state, store, getOpenCommentCount, onEditLeg, onR
       editBtn.type = 'button';
       editBtn.title = 'Editar horario y precio del tramo';
       editBtn.setAttribute('aria-label', `Editar tramo ${leg.index}`);
-      editBtn.className = `leg-edit-btn apple-btn touch-target w-7 h-7 rounded-full shrink-0 flex items-center justify-center transition ${
+      editBtn.className = `leg-edit-btn apple-btn touch-target w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition ${
         isActive
-          ? 'hover:bg-white/20 dark:hover:bg-black/15 text-white dark:text-[#1D1D1F]'
+          ? 'hover:bg-white/20 text-white'
           : 'hover:bg-black/10 dark:hover:bg-white/10 text-ink-secondary'
       }`;
       editBtn.appendChild(createIconEl('edit', 'w-3 h-3'));
@@ -480,7 +480,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   wrapper.appendChild(barWrap);
 
   const filterRow = document.createElement('div');
-  filterRow.className = 'segmented-track flex items-center gap-0.5 flex-wrap';
+  filterRow.className = 'segmented-track flex items-center gap-0.5 overflow-x-auto no-scrollbar sm:flex-wrap';
   filterRow.setAttribute('data-segmented', 'schedule-cat');
   [
     ['all', 'Todo'],
@@ -494,7 +494,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.className = `apple-btn touch-target px-2 py-0.5 rounded-full text-micro transition ${
+    btn.className = `apple-btn touch-target-row shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-full text-micro transition ${
       active
         ? 'font-semibold text-ink-primary'
         : 'font-medium text-ink-secondary'
@@ -509,7 +509,7 @@ function buildDayScheduleCard(day, state, store, onChangeCategory, onEditSchedul
   wrapper.appendChild(filterRow);
 
   const blocksWrap = document.createElement('div');
-  blocksWrap.className = 'space-y-1 max-h-[190px] overflow-y-auto custom-scroll pr-0.5';
+  blocksWrap.className = 'space-y-1.5 sm:space-y-1 lg:max-h-[240px] lg:overflow-y-auto custom-scroll pr-0.5';
   const visibleBlocks = day.timeline.filter(b =>
     state.scheduleCategory === 'all' || b.category === state.scheduleCategory
   );
@@ -604,14 +604,14 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       btn.type = 'button';
       btn.dataset.dayId = day.id;
       btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-      btn.className = `day-item apple-btn touch-target w-full text-left px-3 py-2.5 rounded-ui-md transition ${
+      btn.className = `day-item apple-btn touch-target-row w-full text-left px-3 py-2.5 rounded-ui-md transition ${
         isActive
-          ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-glass-card'
+          ? 'bg-[#1D1D1F] text-white dark:bg-accent-solid dark:text-white shadow-glass-card'
           : 'hover:bg-black/[0.04] dark:hover:bg-white/5 text-ink-primary'
       }`;
 
       const top = document.createElement('div');
-      top.className = 'flex items-center justify-between gap-2';
+      top.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-0.5';
 
       const leftTop = document.createElement('div');
       leftTop.className = 'flex items-center gap-1.5 min-w-0';
@@ -624,7 +624,7 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       if (openCount > 0) {
         const cBadge = document.createElement('span');
         cBadge.className = isActive
-          ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-accent-solid text-white'
+          ? 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-micro font-bold bg-white/20 text-white'
           : 'glass-badge glass-badge-accent px-1.5 py-0.5 font-bold';
         cBadge.appendChild(createIconEl('comment', 'w-2.5 h-2.5'));
         const cnt = document.createElement('span');
@@ -637,8 +637,8 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       rightTop.className = 'flex items-center gap-1 min-w-0 shrink';
 
       const citySpan = document.createElement('span');
-      citySpan.className = `text-micro font-semibold truncate max-w-[160px] ${
-        isActive ? 'text-[#7CC0FF] dark:text-[#0062CC]' : 'text-accent'
+      citySpan.className = `text-micro font-semibold truncate max-w-[180px] sm:max-w-[140px] ${
+        isActive ? 'text-white/90' : 'text-accent'
       }`;
       citySpan.title = day.city;
       citySpan.textContent = day.city;
@@ -652,8 +652,8 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
       top.appendChild(rightTop);
 
       const amEl = document.createElement('div');
-      amEl.className = `text-micro mt-1 line-clamp-1 ${
-        isActive ? 'text-white/80 dark:text-[#1D1D1F]/70' : 'text-ink-secondary'
+      amEl.className = `text-micro mt-1 line-clamp-2 sm:line-clamp-1 ${
+        isActive ? 'text-white/85' : 'text-ink-secondary'
       }`;
       amEl.textContent = day.am;
 
@@ -675,7 +675,7 @@ export function renderDaysList(state, store, getOpenCommentCount, handlers) {
     stayBar.title = group.nights > 0
       ? `${group.label} (${group.nights} ${group.nights === 1 ? 'noche' : 'noches'}) — clic para enfocar`
       : `${group.label} — clic para enfocar`;
-    stayBar.className = 'apple-btn touch-target w-8 shrink-0 rounded-ui-md flex flex-col items-center justify-center gap-1 py-1.5 glass-card hover:opacity-90 transition';
+    stayBar.className = 'apple-btn touch-target-row w-7 sm:w-8 shrink-0 rounded-ui-md flex flex-col items-center justify-center gap-1 py-1.5 glass-card hover:opacity-90 transition';
     stayBar.style.borderColor = `${group.color}55`;
     stayBar.style.background = state.darkMode ? `${group.color}22` : `${group.color}14`;
     stayBar.addEventListener('click', (e) => {
@@ -724,10 +724,10 @@ export function renderRouteStrip(state, store) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.stopId = item.id;
-    btn.className = `strip-stop touch-target rounded-full text-caption font-medium transition ${
+    btn.className = `strip-stop touch-target-row shrink-0 whitespace-nowrap rounded-full text-caption font-medium transition ${
       active
-        ? 'glass-button-primary rounded-full px-2.5 py-1'
-        : 'glass-button rounded-full px-2.5 py-1'
+        ? 'glass-button-primary rounded-full px-3 py-1.5 sm:px-2.5 sm:py-1'
+        : 'glass-button rounded-full px-3 py-1.5 sm:px-2.5 sm:py-1'
     }`;
     btn.textContent = item.label;
     strip.appendChild(btn);
